@@ -305,15 +305,120 @@ os erros por faixa de IDEB e os maiores erros absolutos.
 ## 9. Próximas etapas do projeto
 
 O pipeline inicial está funcionando, mas os resultados ainda são preliminares.
-As próximas melhorias recomendadas são:
+As etapas abaixo formam o plano de continuação do projeto.
 
-1. usar validação cruzada no conjunto de treinamento;
-2. testar hiperparâmetros de maneira sistemática;
-3. avaliar transformações para PIB, população e matrículas;
-4. investigar os maiores erros;
-5. revisar a possível inclusão de docentes e turmas;
-6. testar a inclusão adequada da UF;
-7. consolidar o modelo final e a conclusão técnica.
+### 9.1 Fixar o baseline
+
+Registrar a configuração atual como referência: Ridge com IDEB 2023 e Censo
+Escolar, `alpha=0,01`, MAE 0,360, RMSE 0,488 e R² 0,688 no teste. Toda nova
+alteração deverá ser comparada com esse baseline sob o mesmo protocolo.
+
+**Entregável:** tabela com modelo, variáveis, hiperparâmetros e métricas.
+
+### 9.2 Usar validação cruzada
+
+Uma única divisão pode favorecer ou prejudicar um modelo por acaso. O conjunto
+de teste deve continuar separado, enquanto treino e validação passam a ser
+avaliados por validação cruzada. Devem ser calculadas a média e a dispersão de
+MAE, RMSE e R² entre as partes.
+
+**Cuidado:** o teste não pode ser consultado para escolher variáveis ou
+hiperparâmetros.
+
+**Entregável:** tabela de métricas médias e desvios da validação cruzada.
+
+### 9.3 Fazer busca sistemática de hiperparâmetros
+
+Para a Ridge, testar diferentes valores de `alpha`, como `0,001`, `0,01`, `0,1`,
+`1`, `10` e `100`. Para Random Forest e HistGradientBoosting, testar número de
+árvores ou iterações, profundidade, taxa de aprendizado, tamanho das folhas e
+regularização.
+
+A escolha deve ser feita pela validação cruzada, usando RMSE como critério
+principal e MAE e R² como métricas de apoio.
+
+**Entregável:** tabela ordenada das configurações testadas e justificativa da
+configuração escolhida.
+
+### 9.4 Avaliar transformações das variáveis
+
+PIB, população, matrículas e número de escolas possuem distribuição assimétrica.
+Devem ser comparadas versões originais e transformadas com `log1p`, sempre
+dentro do pipeline. A transformação pode reduzir a influência excessiva de
+municípios muito grandes.
+
+**Entregável:** comparação de desempenho e explicação da transformação adotada.
+
+### 9.5 Investigar os maiores erros
+
+Para os municípios com maiores erros absolutos, verificar IDEB 2023, IDEB 2025,
+previsão, estado, porte da rede, proporção rural, matrículas, infraestrutura e
+PIB. Também comparar erros por quartil do IDEB, UF, porte e ruralidade.
+
+O objetivo é entender o erro, não excluir automaticamente os casos extremos.
+
+**Entregável:** relatório com tabelas, gráficos e hipóteses sobre os padrões de
+erro.
+
+### 9.6 Revisar docentes e turmas
+
+Confirmar no dicionário e na documentação do Censo como docentes e turmas são
+declarados em escolas multisseriadas ou que atendem mais de uma etapa. Depois,
+comparar: manter as variáveis fora do modelo, usar totais do Ensino Fundamental
+ou aplicar uma regra específica de agregação.
+
+A alternativa deve ser escolhida pelo significado dos dados, e não apenas pela
+métrica que produzir o melhor resultado.
+
+**Entregável:** nota metodológica e comparação com o baseline.
+
+### 9.7 Testar a UF corretamente
+
+A UF não deve ser convertida diretamente em número. Se for incluída, deve usar
+codificação categórica, como one-hot encoding, dentro do pipeline. É necessário
+verificar se o ganho representa um padrão regional ou apenas memorização de
+diferenças geográficas.
+
+**Entregável:** comparação entre modelos com e sem UF codificada.
+
+### 9.8 Reavaliar o papel do IBGE
+
+As três variáveis do IBGE foram testadas, mas não melhoraram a primeira Ridge.
+Antes de descartá-las, testar transformações logarítmicas, PIB per capita
+isolado, remoção de redundâncias e validação cruzada.
+
+O resultado deve ser interpretado como contribuição preditiva, não como efeito
+econômico causal.
+
+**Entregável:** comparação dos grupos IDEB, Censo, IBGE e suas combinações.
+
+### 9.9 Avaliar indicadores adicionais do INEP
+
+Só incluir indicadores educacionais adicionais se forem confirmados o ano até
+2024, a unidade de observação, a chave municipal, a cobertura dos municípios e
+a ausência de informações posteriores ao período permitido. Eles devem formar
+um experimento separado para não misturar granularidades incompatíveis.
+
+**Entregável:** decisão documentada de inclusão ou exclusão, com fonte e regra
+de agregação.
+
+### 9.10 Escolher e interpretar o modelo final
+
+O modelo final deve considerar desempenho médio, estabilidade, simplicidade,
+ausência de vazamento, coerência das variáveis e facilidade de reprodução. Um
+modelo ligeiramente pior, mas mais interpretável, pode ser preferível em um
+projeto acadêmico.
+
+Depois da escolha, documentar as variáveis utilizadas, o funcionamento do
+modelo, os grupos em que ele erra mais e as limitações da base.
+
+**Entregável:** configuração final, métricas, interpretação e conclusão técnica.
+
+### 9.11 Atualizar o repositório
+
+Ao final, atualizar os notebooks, o dicionário, as decisões metodológicas, os
+resultados e as instruções de reprodução. Os dados brutos podem continuar fora
+do Git, desde que as fontes oficiais e os caminhos esperados estejam descritos.
 
 ## 10. Perguntas prováveis na apresentação
 
