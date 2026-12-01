@@ -25,6 +25,9 @@ mas não é usado como variável preditora.
 Os materiais da apresentação ficam em uma pasta separada do repositório de
 código.
 
+Para entender o projeto e executar todas as etapas na ordem correta, consulte
+[`docs/visao_geral_e_guia_execucao.md`](docs/visao_geral_e_guia_execucao.md).
+
 ## Notebooks
 
 1. `01_preparacao_ideb_municipal.ipynb`;
