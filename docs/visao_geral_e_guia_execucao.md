@@ -314,3 +314,147 @@ As próximas melhorias recomendadas são:
 5. revisar a possível inclusão de docentes e turmas;
 6. testar a inclusão adequada da UF;
 7. consolidar o modelo final e a conclusão técnica.
+
+## 10. Perguntas prováveis na apresentação
+
+### Por que o IDEB 2025 não foi usado como variável de entrada?
+
+Porque ele é o resultado que queremos prever. Usá-lo como entrada faria o
+modelo receber a própria resposta e produziria vazamento de informação.
+
+### Por que o IDEB 2023 pode ser usado?
+
+Porque ele é anterior ao IDEB 2025 e representa o histórico educacional do
+município. Em uma previsão feita antes da divulgação de 2025, ele estaria
+disponível.
+
+### Por que a unidade de análise é o município?
+
+Porque o alvo do projeto, o IDEB utilizado, está organizado no nível municipal.
+O Censo Escolar começa no nível da escola e por isso precisou ser agregado.
+
+### Por que foram mantidas somente escolas municipais?
+
+Porque o objetivo é prever o IDEB das redes municipais. Misturar escolas
+estaduais, privadas ou federais faria as entradas representarem uma população
+distinta do alvo.
+
+### Por que foram excluídas escolas fechadas ou sem anos iniciais?
+
+Escolas fechadas não representam a oferta ativa de 2024. Escolas sem anos
+iniciais não correspondem à etapa educacional do IDEB analisado.
+
+### Por que a média de uma variável 0/1 virou uma proporção?
+
+Porque a média de indicadores binários possui interpretação direta. Se três de
+quatro escolas têm biblioteca, a média de `IN_BIBLIOTECA` é 0,75, ou seja, 75%
+das escolas possuem esse recurso.
+
+### Por que os dados foram agregados por município?
+
+Para que a granularidade das entradas fosse igual à granularidade do IDEB. Sem
+essa agregação, haveria várias linhas escolares para uma única observação do
+alvo municipal.
+
+### Por que `IN_BANDA_LARGA` recebeu zero nos valores nulos?
+
+Porque todos os nulos ocorreram em escolas com `IN_INTERNET=0`, e nenhuma escola
+sem internet tinha banda larga igual a 1. A regra foi estrutural, não uma
+substituição pela média.
+
+### Por que os zeros de docentes e turmas não foram imputados?
+
+Porque eles apareciam junto com matrículas positivas e eram muito mais comuns
+em escolas rurais. O padrão poderia refletir a forma de declaração de escolas
+multisseriadas ou a distribuição dos registros por etapa. Imputar valores sem
+confirmar a causa criaria informação artificial.
+
+### Isso significa que os zeros são erros?
+
+Não necessariamente. Eles foram tratados como um padrão que exige cuidado. A
+decisão foi não interpretá-los automaticamente como ausência de profissionais
+nem como dado ausente.
+
+### Houve preenchimento de todos os valores nulos pela mediana?
+
+Não. A única recodificação ocorreu em `IN_BANDA_LARGA`, com base na relação
+observada com `IN_INTERNET`. Não foi aplicada imputação genérica a todas as
+colunas.
+
+### Como foi evitado o data leakage?
+
+O IDEB 2025 foi mantido somente como alvo. Além disso, o teste ficou separado
+até a avaliação final, e as transformações do pipeline são aprendidas somente
+com os dados de treinamento.
+
+### Por que o código do município não foi usado como preditor?
+
+Porque ele é um identificador, não uma medida numérica com significado de
+ordem. O código 2300001 não é necessariamente menor ou maior em termos
+educacionais que o código 2300002.
+
+### Por que o nome do município não foi usado?
+
+Porque o nome é uma identificação textual. Usá-lo exigiria uma codificação
+adicional e poderia fazer o modelo memorizar municípios em vez de aprender
+padrões gerais.
+
+### Por que o PIB per capita é chamado de aproximado?
+
+Porque o PIB usado é de 2023 e a população é do Censo 2022. O cálculo é útil
+como indicador econômico recente, mas não representa uma razão calculada com
+população e PIB do mesmo ano.
+
+### Por que os indicadores adicionais do INEP não entraram?
+
+Porque seria necessário confirmar a unidade de observação, o ano, a chave
+municipal e a regra de agregação. A primeira versão priorizou variáveis com
+pipeline claro e reproduzível.
+
+### Por que foi usada uma divisão treino/validação/teste?
+
+O treino ajusta os modelos, a validação ajuda a escolher a configuração e o
+teste fornece a avaliação final. Se o teste fosse consultado repetidamente, o
+resultado final poderia ficar otimista.
+
+### Por que usar três métricas?
+
+MAE mostra o erro médio em pontos de IDEB. RMSE dá mais peso a erros grandes.
+R² indica quanto da variação do alvo foi explicada em comparação com uma
+referência simples.
+
+### O que significa R² de 0,688?
+
+Significa que, nesse conjunto de teste e nesse protocolo, o modelo explicou
+aproximadamente 68,8% da variação observada do IDEB 2025. Não significa que
+68,8% do IDEB seja causado pelas variáveis utilizadas.
+
+### Por que a Ridge venceu os modelos de árvores?
+
+Na primeira rodada, com as variáveis e hiperparâmetros testados, a Ridge teve o
+menor RMSE na validação. Isso não prova que ela será sempre superior; uma busca
+mais ampla ainda pode mudar o resultado.
+
+### Por que o modelo tende a errar nos extremos?
+
+Ele apresenta regressão à média: previsões para municípios muito baixos tendem
+a ficar acima do valor real, enquanto previsões para municípios muito altos
+tendem a ficar abaixo. Isso indica que o modelo não captura todas as diferenças
+entre os casos extremos.
+
+### O modelo demonstra que infraestrutura causa um IDEB maior?
+
+Não. A análise é preditiva e observacional. Correlação e importância para a
+previsão não demonstram causalidade.
+
+### O resultado já é o modelo definitivo?
+
+Não. É uma primeira versão funcional. Ainda são recomendadas validação cruzada,
+busca sistemática de hiperparâmetros, análise dos maiores erros e testes de
+novas representações das variáveis.
+
+### Por que os dados brutos não estão no repositório público?
+
+Porque são arquivos grandes e devem ser obtidos diretamente das fontes oficiais.
+O repositório contém código, documentação e instruções para que os dados sejam
+colocados localmente e o pipeline seja reproduzido.
