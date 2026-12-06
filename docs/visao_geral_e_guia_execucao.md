@@ -252,35 +252,20 @@ Execute os notebooks nesta ordem:
 | 5 | `05_analise_zeros_doc_turmas.ipynb` | `src/etapa_05_investigar_zeros.py` | Relatório dos zeros de docentes e turmas |
 | 6 | `06_tratamento_banda_larga.ipynb` | `src/etapa_06_tratar_banda_larga.py` | Censo com banda larga tratada |
 | 7 | `07_agregacao_censo_municipio.ipynb` | `src/etapa_07_agregar_censo_municipio.py` | Base municipal IDEB + Censo |
-| 8 | — | `src/etapa_08_integrar_ibge.py` | Base municipal IDEB + Censo + IBGE |
+| 8 | `08_integracao_ibge.ipynb` | `src/etapa_08_integrar_ibge.py` | Base municipal IDEB + Censo + IBGE |
+| 9 | `09_analise_base_final.ipynb` | `src/etapa_09_analisar_base_final.py` | Relatórios e gráficos exploratórios |
+| 10 | `10_modelagem_e_analise_erros.ipynb` | `src/etapa_10_treinar_modelos.py` e `src/etapa_11_comparar_modelos_erros.py` | Modelos, métricas e erros |
 
-O script da etapa 8 deve ser executado depois do notebook 07:
+Os notebooks 08, 09 e 10 podem ser usados como alternativa aos scripts das
+etapas correspondentes. Cada notebook chama o script principal e organiza a
+conferência dos resultados.
+
+Se preferir executar somente os scripts, a partir da etapa 8 use:
 
 ```powershell
 python src/etapa_08_integrar_ibge.py
-```
-
-### 7.4 Análise exploratória
-
-Depois que `base_ideb_censo_ibge_2024.csv` existir, execute:
-
-```powershell
 python src/etapa_09_analisar_base_final.py
-```
-
-Esse script gera tabelas, um relatório JSON e gráficos na pasta `results/`.
-
-### 7.5 Modelagem inicial
-
-Execute primeiro a comparação dos modelos:
-
-```powershell
 python src/etapa_10_treinar_modelos.py
-```
-
-Depois execute a comparação dos grupos de variáveis e a análise dos erros:
-
-```powershell
 python src/etapa_11_comparar_modelos_erros.py
 ```
 
