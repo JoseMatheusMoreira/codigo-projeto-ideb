@@ -259,8 +259,9 @@ Execute os notebooks nesta ordem:
 | 8 | `08_integracao_ibge.ipynb` | `src/etapa_08_integrar_ibge.py` | Base municipal IDEB + Censo + IBGE |
 | 9 | `09_analise_base_final.ipynb` | `src/etapa_09_analisar_base_final.py` | Relatórios e gráficos exploratórios |
 | 10 | `10_modelagem_e_analise_erros.ipynb` | `src/etapa_10_treinar_modelos.py` e `src/etapa_11_comparar_modelos_erros.py` | Modelos, métricas e erros |
+| 11 | `11_treinos_ampliados.ipynb` | `src/etapa_12_treinos_ampliados.py` | Testes com docentes e turmas |
 
-Os notebooks 08, 09 e 10 podem ser usados como alternativa aos scripts das
+Os notebooks 08, 09, 10 e 11 podem ser usados como alternativa aos scripts das
 etapas correspondentes. Cada notebook chama o script principal e organiza a
 conferência dos resultados.
 
@@ -271,6 +272,7 @@ python src/etapa_08_integrar_ibge.py
 python src/etapa_09_analisar_base_final.py
 python src/etapa_10_treinar_modelos.py
 python src/etapa_11_comparar_modelos_erros.py
+python src/etapa_12_treinos_ampliados.py
 ```
 
 Esses scripts geram as métricas, as separações amostrais, as previsões do teste,
@@ -290,6 +292,8 @@ os erros por faixa de IDEB e os maiores erros absolutos.
 - `src/etapa_10_treinar_modelos.py`: treina e compara modelos;
 - `src/etapa_11_comparar_modelos_erros.py`: compara grupos de variáveis e
   analisa os erros.
+- `src/etapa_12_treinos_ampliados.py`: testa variáveis adicionais de docentes e
+  turmas e compara novas famílias de regressão.
 
 ## 9. Próximas etapas do projeto
 
