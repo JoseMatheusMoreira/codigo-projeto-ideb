@@ -245,19 +245,19 @@ Execute os notebooks nesta ordem:
 
 | Ordem | Notebook | Script principal | Resultado |
 |---:|---|---|---|
-| 1 | `01_preparacao_ideb_municipal.ipynb` | `src/preparar_ideb.py` | `ideb_municipal_2023_2025.csv` |
-| 2 | `02_selecao_colunas_censo_escolar.ipynb` | `src/filtrar_censo_escolar.py` | Censo com colunas relevantes |
-| 3 | `03_filtro_linhas_censo_escolar.ipynb` | `src/filtrar_linhas_censo_escolar.py` | Escolas municipais ativas com anos iniciais |
-| 4 | `04_diagnostico_nulos_censo.ipynb` | `src/analisar_nulos_censo.py` | Perfil de nulos e consistência |
-| 5 | `05_analise_zeros_doc_turmas.ipynb` | `src/investigar_zeros_doc_turmas.py` | Relatório dos zeros de docentes e turmas |
-| 6 | `06_tratamento_banda_larga.ipynb` | `src/tratar_banda_larga.py` | Censo com banda larga tratada |
-| 7 | `07_agregacao_censo_municipio.ipynb` | `src/agregar_censo_municipio.py` | Base municipal IDEB + Censo |
-| 8 | — | `src/baixar_integrar_ibge.py` | Base municipal IDEB + Censo + IBGE |
+| 1 | `01_preparacao_ideb_municipal.ipynb` | `src/etapa_01_preparar_ideb.py` | `ideb_municipal_2023_2025.csv` |
+| 2 | `02_selecao_colunas_censo_escolar.ipynb` | `src/etapa_02_selecionar_censo.py` | Censo com colunas relevantes |
+| 3 | `03_filtro_linhas_censo_escolar.ipynb` | `src/etapa_03_filtrar_censo.py` | Escolas municipais ativas com anos iniciais |
+| 4 | `04_diagnostico_nulos_censo.ipynb` | `src/etapa_04_diagnosticar_nulos.py` | Perfil de nulos e consistência |
+| 5 | `05_analise_zeros_doc_turmas.ipynb` | `src/etapa_05_investigar_zeros.py` | Relatório dos zeros de docentes e turmas |
+| 6 | `06_tratamento_banda_larga.ipynb` | `src/etapa_06_tratar_banda_larga.py` | Censo com banda larga tratada |
+| 7 | `07_agregacao_censo_municipio.ipynb` | `src/etapa_07_agregar_censo_municipio.py` | Base municipal IDEB + Censo |
+| 8 | — | `src/etapa_08_integrar_ibge.py` | Base municipal IDEB + Censo + IBGE |
 
 O script da etapa 8 deve ser executado depois do notebook 07:
 
 ```powershell
-python src/baixar_integrar_ibge.py
+python src/etapa_08_integrar_ibge.py
 ```
 
 ### 7.4 Análise exploratória
@@ -265,7 +265,7 @@ python src/baixar_integrar_ibge.py
 Depois que `base_ideb_censo_ibge_2024.csv` existir, execute:
 
 ```powershell
-python src/analisar_base_final.py
+python src/etapa_09_analisar_base_final.py
 ```
 
 Esse script gera tabelas, um relatório JSON e gráficos na pasta `results/`.
@@ -275,13 +275,13 @@ Esse script gera tabelas, um relatório JSON e gráficos na pasta `results/`.
 Execute primeiro a comparação dos modelos:
 
 ```powershell
-python src/treinar_modelos_iniciais.py
+python src/etapa_10_treinar_modelos.py
 ```
 
 Depois execute a comparação dos grupos de variáveis e a análise dos erros:
 
 ```powershell
-python src/comparar_variaveis_analisar_erros.py
+python src/etapa_11_comparar_modelos_erros.py
 ```
 
 Esses scripts geram as métricas, as separações amostrais, as previsões do teste,
@@ -289,17 +289,17 @@ os erros por faixa de IDEB e os maiores erros absolutos.
 
 ## 8. Arquivos principais por função
 
-- `src/preparar_ideb.py`: prepara o IDEB;
-- `src/filtrar_censo_escolar.py`: valida o Censo e seleciona colunas;
-- `src/filtrar_linhas_censo_escolar.py`: aplica o recorte metodológico;
-- `src/analisar_nulos_censo.py`: diagnostica nulos;
-- `src/investigar_zeros_doc_turmas.py`: investiga zeros de docentes e turmas;
-- `src/tratar_banda_larga.py`: aplica o tratamento estrutural da banda larga;
-- `src/agregar_censo_municipio.py`: agrega escolas para municípios;
-- `src/baixar_integrar_ibge.py`: consulta e integra o IBGE;
-- `src/analisar_base_final.py`: executa a análise exploratória;
-- `src/treinar_modelos_iniciais.py`: treina e compara modelos;
-- `src/comparar_variaveis_analisar_erros.py`: compara grupos de variáveis e
+- `src/etapa_01_preparar_ideb.py`: prepara o IDEB;
+- `src/etapa_02_selecionar_censo.py`: valida o Censo e seleciona colunas;
+- `src/etapa_03_filtrar_censo.py`: aplica o recorte metodológico;
+- `src/etapa_04_diagnosticar_nulos.py`: diagnostica nulos;
+- `src/etapa_05_investigar_zeros.py`: investiga zeros de docentes e turmas;
+- `src/etapa_06_tratar_banda_larga.py`: aplica o tratamento estrutural da banda larga;
+- `src/etapa_07_agregar_censo_municipio.py`: agrega escolas para municípios;
+- `src/etapa_08_integrar_ibge.py`: consulta e integra o IBGE;
+- `src/etapa_09_analisar_base_final.py`: executa a análise exploratória;
+- `src/etapa_10_treinar_modelos.py`: treina e compara modelos;
+- `src/etapa_11_comparar_modelos_erros.py`: compara grupos de variáveis e
   analisa os erros.
 
 ## 9. Próximas etapas do projeto
