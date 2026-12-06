@@ -11,7 +11,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_PATH = Path(
     os.environ.get(
         "CENSO_ESCOLAR_PATH",
-        PROJECT_ROOT / "data" / "raw" / "microdados_ed_basica_2024.csv",
+        PROJECT_ROOT / "data" / "raw" / "microdados_ed_basica_2024.csv.gz",
     )
 )
 RESULTS_DIR = PROJECT_ROOT / "results"

@@ -37,7 +37,7 @@ As principais colunas são:
 Microdados da Educação Básica do Censo Escolar 2024, do INEP. O arquivo
 principal deve ser colocado em:
 
-`data/raw/microdados_ed_basica_2024.csv`
+`data/raw/microdados_ed_basica_2024.csv.gz`
 
 O caminho também pode ser informado pela variável de ambiente
 `CENSO_ESCOLAR_PATH`.
@@ -234,13 +234,13 @@ data/raw/ideb_anos_iniciais_municipios_2025.xlsx
 Coloque o microdado principal do Censo em:
 
 ```text
-data/raw/microdados_ed_basica_2024.csv
+data/raw/microdados_ed_basica_2024.csv.gz
 ```
 
 Ou configure outro caminho:
 
 ```powershell
-$env:CENSO_ESCOLAR_PATH = "C:\caminho\microdados_ed_basica_2024.csv"
+$env:CENSO_ESCOLAR_PATH = "C:\caminho\microdados_ed_basica_2024.csv.gz"
 ```
 
 ### 7.3 Notebooks de preparação

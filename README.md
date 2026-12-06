@@ -15,7 +15,7 @@ mas não é usado como variável preditora.
 
 ## Organização
 
-- `data/raw/`: arquivos originais, mantidos localmente e fora do Git;
+- `data/raw/`: arquivos originais usados pelo pipeline;
 - `data/processed/`: bases geradas pelo processamento;
 - `notebooks/`: execução documentada das etapas principais;
 - `src/`: funções e scripts de preparação, análise e modelagem;
@@ -49,10 +49,8 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Os microdados brutos não são distribuídos neste repositório. Para reproduzir o
-pipeline, coloque os arquivos nas localizações descritas em
-`docs/decisoes_metodologicas.md` e ajuste os caminhos de entrada nos scripts,
-se necessário.
+Os microdados brutos estão distribuídos em `data/raw/`. O arquivo principal do
+Censo está compactado em gzip, e o pandas o lê diretamente pelo sufixo `.gz`.
 
 ## Resultado preliminar
 

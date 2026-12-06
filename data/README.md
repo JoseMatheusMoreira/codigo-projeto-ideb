@@ -6,8 +6,8 @@ repositório e os arquivos grandes são controlados com Git LFS.
 Arquivos incluídos:
 
 - `data/raw/ideb_anos_iniciais_municipios_2025.xlsx`;
-- `data/raw/microdados_ed_basica_2024.csv`;
-- `data/raw/dicionario_dados_educacao_basica_2024.xlsx`.
+- `data/raw/microdados_ed_basica_2024.csv.gz` — microdados compactados;
+- `data/raw/dicionário_dados_educação_básica.xlsx`.
 - `data/raw/pib_municipios_2023.csv` — tabela 5938 do SIDRA;
 - `data/raw/censo_2022.csv` — tabela 9514 do SIDRA.
 
