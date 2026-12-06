@@ -47,10 +47,14 @@ infraestrutura, tecnologia, matrículas, docentes e turmas.
 
 ### IBGE
 
-Os dados são consultados pela API pública do SIDRA:
+Os arquivos foram baixados manualmente do SIDRA e ficam em `data/raw`:
 
-- tabela 5938: PIB municipal de 2023;
-- tabela 9514: população residente do Censo 2022.
+- `pib_municipios_2023.csv`: tabela 5938, PIB municipal de 2023;
+- `censo_2022.csv`: tabela 9514, população residente do Censo 2022.
+
+A etapa 8 não depende de acesso à internet. Ela normaliza os nomes dos
+municípios, associa os arquivos à chave municipal da base do projeto e valida
+duplicidades e valores ausentes.
 
 O PIB per capita criado no projeto é aproximado, pois combina PIB de 2023 com
 população de 2022.
@@ -281,7 +285,7 @@ os erros por faixa de IDEB e os maiores erros absolutos.
 - `src/etapa_05_investigar_zeros.py`: investiga zeros de docentes e turmas;
 - `src/etapa_06_tratar_banda_larga.py`: aplica o tratamento estrutural da banda larga;
 - `src/etapa_07_agregar_censo_municipio.py`: agrega escolas para municípios;
-- `src/etapa_08_integrar_ibge.py`: consulta e integra o IBGE;
+- `src/etapa_08_integrar_ibge.py`: lê os arquivos do IBGE e integra os dados;
 - `src/etapa_09_analisar_base_final.py`: executa a análise exploratória;
 - `src/etapa_10_treinar_modelos.py`: treina e compara modelos;
 - `src/etapa_11_comparar_modelos_erros.py`: compara grupos de variáveis e

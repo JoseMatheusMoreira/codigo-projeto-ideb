@@ -10,8 +10,8 @@ prever o IDEB 2025 dos anos iniciais das redes municipais brasileiras. O IDEB
 
 - IDEB 2023 e 2025: arquivo municipal do INEP fornecido para o projeto;
 - Censo Escolar 2024: microdados da educação básica do INEP;
-- PIB municipal: SIDRA/IBGE, tabela 5938, ano 2023;
-- população residente: SIDRA/IBGE, tabela 9514, ano 2022.
+- PIB municipal: arquivo manual da tabela 5938 do SIDRA/IBGE, ano 2023;
+- população residente: arquivo manual da tabela 9514 do SIDRA/IBGE, ano 2022.
 
 ## Preparação do IDEB
 

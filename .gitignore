@@ -5,9 +5,16 @@ __pycache__/
 .jupyter/
 *.pyc
 
-# Dados grandes ou potencialmente não redistribuíveis
+# Dados processados e demais arquivos brutos permanecem fora do Git.
 data/raw/*
 data/processed/*
+
+# Arquivos brutos necessários para reproduzir este projeto.
+!data/raw/ideb_anos_iniciais_municipios_2025.xlsx
+!data/raw/microdados_ed_basica_2024.csv
+!data/raw/dicionario_dados_educacao_basica_2024.xlsx
+!data/raw/pib_municipios_2023.csv
+!data/raw/censo_2022.csv
 
 # Saídas geradas localmente
 results/*
