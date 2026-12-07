@@ -190,6 +190,26 @@ Os dados do IBGE foram testados, mas não melhoraram o resultado nessa primeira
 configuração. Isso não significa que sejam irrelevantes; apenas não produziram
 ganho nessa rodada.
 
+### Validação cruzada posterior
+
+Na etapa seguinte, foram comparados quatro grupos de variáveis por validação
+cruzada de cinco partes, usando apenas os 4.416 municípios de desenvolvimento:
+baseline, Censo ampliado com docentes e turmas, Censo + IBGE e Censo ampliado +
+IBGE. Para a Ridge, foram testados `alpha` entre 0,01 e 100, além do
+HistGradientBoosting. O teste continuou intocado durante a seleção.
+
+A configuração escolhida foi a Ridge com o grupo baseline e `alpha=10`. Na
+validação cruzada, ela obteve MAE médio de 0,354 ± 0,008, RMSE médio de
+0,487 ± 0,016 e R² médio de 0,700 ± 0,023. No mesmo teste de 780 municípios,
+avaliado uma única vez, obteve MAE 0,360, RMSE 0,488 e R² 0,688. O resultado é
+praticamente igual ao baseline anterior, mas agora há uma estimativa de
+estabilidade entre diferentes partições do desenvolvimento.
+
+As variáveis adicionais de docentes e turmas não foram selecionadas pela
+validação cruzada. A inclusão de mais colunas não foi considerada suficiente
+para justificar maior complexidade, mesmo quando alguma divisão isolada sugere
+pequena diferença.
+
 ## 6. Análise dos erros
 
 Foi definido:
@@ -204,6 +224,14 @@ O modelo apresentou tendência de regressão à média: superestimou parte dos
 municípios com IDEB baixo e subestimou parte dos municípios com IDEB alto.
 Também foram produzidas análises por faixa do IDEB, por estado e pelos maiores
 erros absolutos.
+
+Na avaliação final da configuração escolhida, o primeiro quartil do IDEB real
+teve erro médio de -0,310 e MAE 0,410, enquanto o quarto quartil teve erro
+médio de 0,264 e MAE 0,409. Como o erro foi definido como real menos predito,
+isso confirma a regressão à média: o modelo tende a prever acima para os
+municípios de IDEB mais baixo e abaixo para os de IDEB mais alto. As diferenças
+por UF foram registradas como diagnóstico, mas não foram usadas para escolher o
+modelo.
 
 ## 7. Ordem de execução
 
@@ -260,10 +288,11 @@ Execute os notebooks nesta ordem:
 | 9 | `09_analise_base_final.ipynb` | `src/etapa_09_analisar_base_final.py` | Relatórios e gráficos exploratórios |
 | 10 | `10_modelagem_e_analise_erros.ipynb` | `src/etapa_10_treinar_modelos.py` e `src/etapa_11_comparar_modelos_erros.py` | Modelos, métricas e erros |
 | 11 | `11_treinos_ampliados.ipynb` | `src/etapa_12_treinos_ampliados.py` | Testes com docentes e turmas |
+| 12 | `12_validacao_cruzada.ipynb` | `src/etapa_13_validacao_cruzada.py` | Validação cruzada e avaliação final |
 
-Os notebooks 08, 09, 10 e 11 podem ser usados como alternativa aos scripts das
-etapas correspondentes. Cada notebook chama o script principal e organiza a
-conferência dos resultados.
+Os notebooks 08 a 12 podem ser usados como alternativa aos scripts das etapas
+correspondentes. Cada notebook chama o script principal e organiza a conferência
+dos resultados.
 
 Se preferir executar somente os scripts, a partir da etapa 8 use:
 
@@ -273,6 +302,7 @@ python src/etapa_09_analisar_base_final.py
 python src/etapa_10_treinar_modelos.py
 python src/etapa_11_comparar_modelos_erros.py
 python src/etapa_12_treinos_ampliados.py
+python src/etapa_13_validacao_cruzada.py
 ```
 
 Esses scripts geram as métricas, as separações amostrais, as previsões do teste,
@@ -294,6 +324,8 @@ os erros por faixa de IDEB e os maiores erros absolutos.
   analisa os erros.
 - `src/etapa_12_treinos_ampliados.py`: testa variáveis adicionais de docentes e
   turmas e compara novas famílias de regressão.
+- `src/etapa_13_validacao_cruzada.py`: compara grupos e modelos por validação
+  cruzada, mantém o teste separado e faz uma avaliação final única.
 
 ## 9. Próximas etapas do projeto
 
@@ -308,7 +340,7 @@ alteração deverá ser comparada com esse baseline sob o mesmo protocolo.
 
 **Entregável:** tabela com modelo, variáveis, hiperparâmetros e métricas.
 
-### 9.2 Usar validação cruzada
+### 9.2 Usar validação cruzada — concluída
 
 Uma única divisão pode favorecer ou prejudicar um modelo por acaso. O conjunto
 de teste deve continuar separado, enquanto treino e validação passam a ser
@@ -319,6 +351,17 @@ MAE, RMSE e R² entre as partes.
 hiperparâmetros.
 
 **Entregável:** tabela de métricas médias e desvios da validação cruzada.
+
+Essa etapa foi implementada em `12_validacao_cruzada.ipynb`. Ela compara Ridge
+com diferentes valores de `alpha` e HistGradientBoosting nos grupos baseline,
+Censo ampliado, Censo + IBGE e Censo ampliado + IBGE. A seleção usa somente os
+85% de desenvolvimento; o teste possui 15% dos municípios e é avaliado uma vez
+após a escolha.
+
+O teste foi conferido contra a separação anterior: os mesmos 780 municípios
+foram preservados. Os arquivos principais gerados são
+`validacao_cruzada_resumo.csv`, `validacao_cruzada_detalhada.csv`,
+`validacao_cruzada_modelo_final.json` e os dois relatórios de erros.
 
 ### 9.3 Fazer busca sistemática de hiperparâmetros
 
@@ -547,9 +590,10 @@ previsão não demonstram causalidade.
 
 ### O resultado já é o modelo definitivo?
 
-Não. É uma primeira versão funcional. Ainda são recomendadas validação cruzada,
-busca sistemática de hiperparâmetros, análise dos maiores erros e testes de
-novas representações das variáveis.
+Ainda não. A validação cruzada e a análise inicial dos erros já foram feitas,
+mas continuam recomendadas uma busca mais ampla de hiperparâmetros, testes de
+transformações das variáveis e uma revisão metodológica dos indicadores de
+docentes e turmas.
 
 ### Por que os dados brutos não estão no repositório público?
 
