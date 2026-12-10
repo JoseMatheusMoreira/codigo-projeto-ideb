@@ -18,3 +18,7 @@ data/processed/*
 
 # Saídas geradas localmente
 results/*
+
+# Documentos de apoio mantidos apenas localmente
+docs/fala_novos_experimentos.md
+docs/visao_geral_e_guia_execucao.md
