@@ -31,7 +31,9 @@ contém uma linha por coluna efetivamente disponível na base final.
   aproximado;
 - **`ideb_censo_extra_ibge`**: combinação dos dois blocos adicionais.
 
-O modelo escolhido usa o grupo `ideb_censo_baseline`.
+O melhor resultado da avaliação de transformações usa o grupo com IBGE e
+`log1p` nas variáveis de tamanho e escala. Essa configuração ainda é uma
+escolha provisória, pois a diferença para o baseline transformado foi pequena.
 
 ## Checklist de validação temporal
 

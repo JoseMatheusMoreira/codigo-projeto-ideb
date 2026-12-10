@@ -163,8 +163,9 @@ média. Ela pode estar relacionada à concentração dos dados em faixas semelha
 casos extremos.
 
 A configuração atual ainda é uma escolha de projeto, não um modelo definitivo.
-Permanecem como próximos experimentos transformações logarítmicas, busca mais
-ampla de hiperparâmetros e investigação dos maiores erros.
+Permanecem como próximos experimentos uma busca mais ampla de hiperparâmetros,
+uma comparação de estabilidade entre as configurações próximas e a investigação
+dos maiores erros.
 
 ## Revisão metodológica final antes das transformações
 
@@ -198,3 +199,31 @@ os experimentos de transformação, desde que o mesmo conjunto de teste continue
 intocado e cada transformação seja aprendida dentro do pipeline. Permanecem
 como limitações a natureza retrospectiva do alvo, a ausência de variáveis que
 expliquem os casos extremos e a interpretação aproximada do PIB per capita.
+
+## Avaliação de transformações
+
+Foram comparadas quatro configurações usando Ridge e cinco valores de `alpha`:
+
+- baseline sem transformação;
+- baseline com `log1p` em número de escolas e medidas de matrículas;
+- baseline + IBGE sem transformação;
+- baseline + IBGE com `log1p` em escolas, matrículas, PIB, população e PIB per
+  capita aproximado.
+
+As variáveis escolhidas para `log1p` apresentaram assimetria elevada, sobretudo
+PIB municipal (48,25), população (37,40), total de matrículas (23,62) e número
+de escolas (11,40). As proporções e o IDEB não foram transformados.
+
+Pelo menor RMSE médio na validação cruzada, a configuração selecionada foi
+`ibge_log1p` com Ridge e `alpha=10`. Ela obteve MAE médio de 0,353 ± 0,007,
+RMSE médio de 0,486 ± 0,015 e R² médio de 0,700 ± 0,023. No mesmo teste de
+780 municípios, avaliado uma única vez, obteve MAE 0,359, RMSE 0,488 e R²
+0,688.
+
+O ganho em relação ao baseline sem transformação foi pequeno: o RMSE médio
+passou de 0,487 para 0,486. A diferença entre `ibge_log1p` e o baseline com
+`log1p` também foi mínima, e não apareceu em todas as partes da validação.
+Assim, o resultado indica que a transformação reduz a influência da assimetria,
+mas ainda não prova que o IBGE ofereça um ganho robusto. A escolha deve ser
+reavaliada junto com simplicidade e interpretação antes de declarar um modelo
+definitivo.

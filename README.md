@@ -38,7 +38,7 @@ O pipeline está implementado da preparação dos dados até a avaliação final
 A base final possui 5.196 municípios e 35 colunas, sem duplicidades ou valores
 nulos após o tratamento definido.
 
-## Experimento mais recente
+## Experimentos mais recentes
 
 Foram comparados quatro grupos de variáveis:
 
@@ -52,20 +52,35 @@ HistGradientBoosting. A validação cruzada usou cinco partes nos 4.416 municíp
 de desenvolvimento. O conjunto de teste, com 780 municípios, permaneceu
 separado e foi avaliado uma única vez.
 
-A configuração escolhida foi a Ridge com o grupo baseline e `alpha=10`:
+Na primeira validação cruzada, a melhor configuração foi a Ridge com o grupo
+baseline e `alpha=10`:
 
 | Avaliação | MAE | RMSE | R² |
 |---|---:|---:|---:|
 | Validação cruzada | 0,354 ± 0,008 | 0,487 ± 0,016 | 0,700 ± 0,023 |
 | Teste final | 0,360 | 0,488 | 0,688 |
 
-As variáveis adicionais de docentes, turmas e IBGE não produziram ganho
-consistente na validação cruzada. Por isso, o baseline foi mantido como modelo
-principal por ser mais simples e interpretável.
+Na rodada sem transformação, as variáveis adicionais de docentes, turmas e IBGE
+não produziram ganho consistente. Por isso, o baseline foi mantido como modelo
+principal naquela etapa, por ser mais simples e interpretável.
 
 A análise de erros mostrou regressão à média: o modelo tende a prever acima do
 valor real para municípios com IDEB mais baixo e abaixo do valor real para
 municípios com IDEB mais alto.
+
+Depois, foram avaliadas transformações `log1p` para variáveis assimétricas de
+tamanho, matrículas, PIB e população. A configuração com menor RMSE médio foi
+Ridge com `alpha=10`, dados do IBGE e `log1p` nessas variáveis:
+
+| Avaliação | MAE | RMSE | R² |
+|---|---:|---:|---:|
+| Validação cruzada | 0,353 ± 0,007 | 0,486 ± 0,015 | 0,700 ± 0,023 |
+| Teste final | 0,359 | 0,488 | 0,688 |
+
+O ganho sobre o baseline foi pequeno e não ocorreu de forma uniforme em todas
+as partes da validação. Portanto, essa configuração é a candidata atual, mas a
+diferença ainda não é suficiente para afirmar que o IBGE melhora robustamente o
+modelo.
 
 ## Organização
 
@@ -90,8 +105,9 @@ pip install -r requirements.txt
 ```
 
 Com os arquivos em `data/raw/`, execute os notebooks em ordem numérica. O
-notebook `12_validacao_cruzada.ipynb` realiza a comparação final dos modelos.
-Também é possível executar os scripts correspondentes em `src/`.
+notebook `12_validacao_cruzada.ipynb` realiza a comparação dos modelos e o
+`13_avaliacao_transformacoes.ipynb` avalia as transformações `log1p`. Também é
+possível executar os scripts correspondentes em `src/`.
 
 Os resultados são gravados em `results/` e não fazem parte do controle de
 versão. Os dados brutos necessários estão descritos em `data/README.md`.
