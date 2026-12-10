@@ -17,26 +17,29 @@ contém uma linha por coluna efetivamente disponível na base final.
 
 | Nome da coluna | Fonte | Ano | Descrição | Tipo | Unidade | Bloco | Pode ser entrada? | Tratamento | Observações |
 |---|---|---:|---|---|---|---|---|---|---|
-| `CO_MUNICIPIO` | IBGE/INEP | — | Identificador do município | Numérico | código IBGE | Chave | Não | Converter para string de 7 dígitos | Conferir zeros à esquerda |
+| `CO_MUNICIPIO` | IBGE/INEP | — | Identificador do município | Numérico | código IBGE | Chave | Não | Usado somente como chave de integração | Não entra como preditor |
 | `REDE` | IDEB/INEP | — | Rede de ensino | Categórica | texto | Filtro | Não | Filtrar `Municipal` | Não usar linhas `Pública` como substitutas |
 | `VL_OBSERVADO_2025` | IDEB/INEP | 2025 | IDEB observado dos anos iniciais | Numérico/texto | escala IDEB | Alvo | Não | Converter `-` para ausente; não imputar | Excluir linhas sem alvo |
 | `VL_OBSERVADO_2023` | IDEB/INEP | 2023 | IDEB histórico observado dos anos iniciais | Numérico/texto | escala IDEB | C | Sim | Converter `-` para ausente | Permitido por ser anterior ao alvo |
 
-## Blocos de ablação
+## Grupos de variáveis avaliados
 
-- **A — Contexto:** variáveis socioeconômicas e demográficas.
-- **B — Contexto + Educação:** A mais infraestrutura e indicadores educacionais de 2024.
-- **C — Contexto + Educação + Histórico:** B mais `ideb_2023`.
+- **`ideb_censo_baseline`**: IDEB 2023 e variáveis agregadas do Censo Escolar;
+- **`ideb_censo_extra`**: baseline mais totais, médias, medianas de docentes e
+  turmas e a proporção de escolas com ambos os valores zerados;
+- **`ideb_censo_ibge`**: baseline mais PIB 2023, população 2022 e PIB per capita
+  aproximado;
+- **`ideb_censo_extra_ibge`**: combinação dos dois blocos adicionais.
 
-Antes do treinamento, substituir essa descrição pelos nomes exatos das colunas em cada bloco.
+O modelo escolhido usa o grupo `ideb_censo_baseline`.
 
 ## Checklist de validação temporal
 
-- [ ] Cada coluna tem fonte e ano registrados.
-- [ ] Nenhuma entrada usa Saeb 2025, aprovação 2025 ou outra informação posterior a 2024.
-- [ ] O IDEB 2025 aparece apenas como alvo.
-- [ ] Foi verificado se algum indicador educacional já incorpora o alvo ou dados de 2025.
-- [ ] As transformações e imputações serão aprendidas apenas no treino.
+- [x] Cada coluna tem fonte e ano registrados.
+- [x] Nenhuma entrada usa Saeb 2025, aprovação 2025 ou outra informação posterior a 2024.
+- [x] O IDEB 2025 aparece apenas como alvo.
+- [x] Foi verificado se algum indicador educacional já incorpora o alvo ou dados de 2025.
+- [x] As imputações e padronizações usadas no pipeline são aprendidas apenas no treino.
 
 ## Verificação já realizada para o arquivo do IDEB
 

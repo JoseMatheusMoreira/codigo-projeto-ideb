@@ -165,3 +165,36 @@ casos extremos.
 A configuração atual ainda é uma escolha de projeto, não um modelo definitivo.
 Permanecem como próximos experimentos transformações logarítmicas, busca mais
 ampla de hiperparâmetros e investigação dos maiores erros.
+
+## Revisão metodológica final antes das transformações
+
+Antes de iniciar os testes de transformação, foram conferidos os pontos que
+podem invalidar a comparação dos modelos:
+
+- a base final tem 5.196 municípios, 35 colunas, nenhuma duplicidade municipal
+  e nenhum valor nulo;
+- o Censo filtrado tem 70.306 escolas, 33 colunas, entidades únicas e ano
+  exclusivo de 2024;
+- todos os 5.196 municípios do IDEB foram cobertos pelo Censo filtrado e pelos
+  dois arquivos manuais do IBGE, sem duplicidade ou perda no relacionamento;
+- as proporções agregadas estão entre 0 e 1 e as contagens não apresentam
+  valores negativos;
+- `VL_OBSERVADO_2025`, `CO_MUNICIPIO`, nomes e UF não entram como preditores;
+- as variáveis usadas como entrada referem-se a 2022, 2023 ou 2024; o IDEB 2025
+  aparece somente como alvo;
+- o conjunto de teste contém os mesmos 780 municípios da separação anterior e
+  não foi usado para selecionar a configuração na validação cruzada;
+- imputação e padronização ficam dentro do pipeline, sendo ajustadas somente
+  nas amostras de treinamento.
+
+Há uma ressalva de rastreabilidade: a etapa exploratória de treinos ampliados
+gerou métricas de teste por grupo em `treinos_ampliados_teste_por_grupo.csv`.
+Essas métricas não foram usadas para escolher o modelo. A decisão final deve
+ser baseada na validação cruzada da etapa 13 e na avaliação única do teste
+registrada em `validacao_cruzada_modelo_final.json`.
+
+Conclusão da revisão: o pipeline está metodologicamente adequado para iniciar
+os experimentos de transformação, desde que o mesmo conjunto de teste continue
+intocado e cada transformação seja aprendida dentro do pipeline. Permanecem
+como limitações a natureza retrospectiva do alvo, a ausência de variáveis que
+expliquem os casos extremos e a interpretação aproximada do PIB per capita.

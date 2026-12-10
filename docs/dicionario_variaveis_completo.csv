@@ -1,13 +1,13 @@
 ﻿nome_final,fonte,ano,conceito,tipo,unidade_final,agregacao,pode_entrar_X,observacao
-CO_MUNICIPIO,INEP/IBGE,—,Código IBGE do município,identificador,município,chave,não,padronizado como texto de 7 dígitos
+CO_MUNICIPIO,INEP/IBGE,—,Código IBGE do município,identificador,município,chave,não,usado somente como chave de integração; não entra como preditor
 VL_OBSERVADO_2023,IDEB/INEP,2023,IDEB observado dos anos iniciais da rede municipal,numérico,pontos de IDEB,valor original,sim,histórico
 VL_OBSERVADO_2025,IDEB/INEP,2025,IDEB observado dos anos iniciais da rede municipal,numérico,pontos de IDEB,alvo,não,usado somente como y
-SG_UF,Censo/IDEB,2024,Nome ou unidade federativa do município,categórico,texto,identificação,não,fora da primeira versão do modelo
-NO_MUNICIPIO_x,Censo/IDEB,2024,Nome ou unidade federativa do município,categórico,texto,identificação,não,fora da primeira versão do modelo
+SG_UF,Censo/IDEB,2024,Sigla da unidade federativa do município,categórico,texto,identificação,não,fora do modelo atual
+NO_MUNICIPIO_x,Censo/IDEB,2024,Nome do município,categórico,texto,identificação,não,fora do modelo atual
 n_escolas,Censo Escolar/INEP,2024,Número de escolas municipais ativas com anos iniciais,contagem,escolas,contagem única de CO_ENTIDADE,sim,agregado por município
 total_matriculas_fund_ai,Censo Escolar/INEP,2024,Total de matrículas dos anos iniciais,contagem,matrículas,soma,sim,agregado por município
 media_matriculas_fund_ai,Censo Escolar/INEP,2024,Média de matrículas dos anos iniciais por escola,contagem resumida,matrículas/escola,média,sim,agregado por município
-mediana_matriculas_fund_ai,Censo Escolar/INEP,2024,Média de matrículas dos anos iniciais por escola,contagem resumida,matrículas/escola,média,sim,agregado por município
+mediana_matriculas_fund_ai,Censo Escolar/INEP,2024,Mediana de matrículas dos anos iniciais por escola,contagem resumida,matrículas/escola,mediana,sim,agregado por município
 prop_rural,Censo Escolar/INEP,2024,Proporção de escolas rurais,proporção,0 a 1,média lógica de localização rural,sim,TP_LOCALIZACAO=2
 prop_localizacao_diferenciada,Censo Escolar/INEP,2024,Proporção de escolas em localização diferenciada,proporção,0 a 1,proporção de código diferente de zero,sim,agregado por município
 prop_in_agua_potavel,Censo Escolar/INEP,2024,Proporção de escolas com o atributo IN_AGUA_POTAVEL,proporção,0 a 1,média de indicador 0/1,sim,origem: IN_AGUA_POTAVEL
@@ -30,7 +30,7 @@ prop_in_internet_alunos,Censo Escolar/INEP,2024,Proporção de escolas com o atr
 prop_in_internet_administrativo,Censo Escolar/INEP,2024,Proporção de escolas com o atributo IN_INTERNET_ADMINISTRATIVO,proporção,0 a 1,média de indicador 0/1,sim,origem: IN_INTERNET_ADMINISTRATIVO
 prop_in_internet_aprendizagem,Censo Escolar/INEP,2024,Proporção de escolas com o atributo IN_INTERNET_APRENDIZAGEM,proporção,0 a 1,média de indicador 0/1,sim,origem: IN_INTERNET_APRENDIZAGEM
 prop_in_banda_larga,Censo Escolar/INEP,2024,Proporção de escolas com o atributo IN_BANDA_LARGA,proporção,0 a 1,média de indicador 0/1,sim,origem: IN_BANDA_LARGA
-NO_MUNICIPIO_y,Censo/IDEB,2024,Nome ou unidade federativa do município,categórico,texto,identificação,não,fora da primeira versão do modelo
+NO_MUNICIPIO_y,Censo/IDEB,2024,Nome do município na fonte do IBGE,categórico,texto,identificação,não,fora do modelo atual
 PIB_2023_mil_reais,IBGE/SIDRA,2023,PIB municipal a preços correntes,numérico,mil reais,valor municipal,sim,fonte SIDRA 5938
 POPULACAO_2022,IBGE/SIDRA,2022,População residente do município,contagem,pessoas,valor municipal,sim,"Censo 2022, SIDRA 9514"
-PIB_PER_CAPITA_2023_APROX,IBGE/SIDRA,2023,PIB municipal a preços correntes,numérico,mil reais,valor municipal,sim,fonte SIDRA 5938
+PIB_PER_CAPITA_2023_APROX,IBGE/SIDRA,2022/2023,PIB municipal dividido pela população residente,numérico,reais por pessoa aproximados,cálculo,sim,PIB de 2023 vezes 1000 dividido pela população de 2022
