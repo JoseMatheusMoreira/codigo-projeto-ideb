@@ -1,47 +1,87 @@
 # Previsão do IDEB 2025
 
-Projeto de Reconhecimento de Padrões para investigar se o IDEB 2025 dos anos
-iniciais das redes municipais pode ser previsto com informações disponíveis até
-2024.
+Projeto de Reconhecimento de Padrões que investiga se informações disponíveis
+até 2024 ajudam a prever o IDEB 2025 dos anos iniciais das redes municipais
+brasileiras.
 
-## O que entra no modelo
+O projeto tem finalidade preditiva: o resultado não deve ser interpretado como
+uma relação causal entre infraestrutura, contexto econômico e desempenho
+escolar.
 
-- IDEB municipal de 2023, como informação histórica;
-- Censo Escolar 2024, agregado para o município;
-- PIB municipal de 2023 e população do Censo 2022, obtidos do IBGE.
+## Dados utilizados
 
-O alvo é `VL_OBSERVADO_2025`. O código do município identifica a observação,
-mas não é usado como variável preditora.
+- IDEB municipal de 2023 e 2025, usado para criar o histórico e o alvo;
+- Censo Escolar 2024, filtrado para escolas municipais ativas com anos iniciais
+  e agregado para o município;
+- PIB municipal de 2023 e população do Censo 2022, obtidos manualmente de
+  tabelas do SIDRA/IBGE.
+
+O alvo é `VL_OBSERVADO_2025`. O IDEB 2023 é usado como informação histórica. O
+código e o nome do município servem apenas para identificação e não entram como
+variáveis preditoras.
+
+## Estado atual do pipeline
+
+O pipeline está implementado da preparação dos dados até a avaliação final:
+
+1. preparação e filtragem do IDEB;
+2. validação, seleção e filtro do Censo Escolar;
+3. diagnóstico de nulos e investigação dos zeros de docentes e turmas;
+4. tratamento da banda larga;
+5. agregação das escolas para o nível municipal;
+6. integração dos dados locais do IBGE;
+7. análise exploratória da base final;
+8. treinamento e comparação dos modelos;
+9. experimentos com docentes e turmas;
+10. validação cruzada e avaliação final.
+
+A base final possui 5.196 municípios e 35 colunas, sem duplicidades ou valores
+nulos após o tratamento definido.
+
+## Experimento mais recente
+
+Foram comparados quatro grupos de variáveis:
+
+- IDEB 2023 + Censo Escolar, usado como baseline;
+- baseline + variáveis adicionais de docentes e turmas;
+- baseline + variáveis do IBGE;
+- baseline + docentes, turmas e IBGE.
+
+Também foram comparados Ridge, com `alpha` entre 0,01 e 100, e
+HistGradientBoosting. A validação cruzada usou cinco partes nos 4.416 municípios
+de desenvolvimento. O conjunto de teste, com 780 municípios, permaneceu
+separado e foi avaliado uma única vez.
+
+A configuração escolhida foi a Ridge com o grupo baseline e `alpha=10`:
+
+| Avaliação | MAE | RMSE | R² |
+|---|---:|---:|---:|
+| Validação cruzada | 0,354 ± 0,008 | 0,487 ± 0,016 | 0,700 ± 0,023 |
+| Teste final | 0,360 | 0,488 | 0,688 |
+
+As variáveis adicionais de docentes, turmas e IBGE não produziram ganho
+consistente na validação cruzada. Por isso, o baseline foi mantido como modelo
+principal por ser mais simples e interpretável.
+
+A análise de erros mostrou regressão à média: o modelo tende a prever acima do
+valor real para municípios com IDEB mais baixo e abaixo do valor real para
+municípios com IDEB mais alto.
 
 ## Organização
 
-- `data/raw/`: arquivos originais usados pelo pipeline;
-- `data/processed/`: bases geradas pelo processamento;
-- `notebooks/`: execução documentada das etapas principais;
-- `src/`: funções e scripts de preparação, análise e modelagem;
-- `docs/`: dicionário de variáveis e decisões metodológicas;
-- `results/`: tabelas e gráficos gerados localmente.
+- `data/raw/`: arquivos brutos usados pelo pipeline;
+- `data/processed/`: bases geradas durante o processamento;
+- `notebooks/`: execução documentada das etapas;
+- `src/`: scripts de preparação, análise e modelagem;
+- `docs/`: decisões metodológicas e dicionários de variáveis;
+- `results/`: resultados gerados localmente, ignorados pelo Git.
 
-Os materiais da apresentação ficam em uma pasta separada do repositório de
-código.
-
-As decisões de preparação dos dados e de modelagem estão registradas em
+As decisões de preparação, modelagem, limitações e resultados estão em
 [`docs/decisoes_metodologicas.md`](docs/decisoes_metodologicas.md).
 
-## Notebooks
+## Execução
 
-1. `01_preparacao_ideb_municipal.ipynb`;
-2. `02_selecao_colunas_censo_escolar.ipynb`;
-3. `03_filtro_linhas_censo_escolar.ipynb`;
-4. `04_diagnostico_nulos_censo.ipynb`;
-5. `05_analise_zeros_doc_turmas.ipynb`;
-6. `06_tratamento_banda_larga.ipynb`;
-7. `07_agregacao_censo_municipio.ipynb`.
-
-Os notebooks devem ser executados nessa ordem. A análise exploratória e a
-modelagem podem ser executadas pelos scripts correspondentes em `src/`.
-
-## Instalação
+Crie o ambiente e instale as dependências:
 
 ```powershell
 python -m venv .venv
@@ -49,11 +89,9 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Os microdados brutos estão distribuídos em `data/raw/`. O arquivo principal do
-Censo está compactado em gzip, e o pandas o lê diretamente pelo sufixo `.gz`.
+Com os arquivos em `data/raw/`, execute os notebooks em ordem numérica. O
+notebook `12_validacao_cruzada.ipynb` realiza a comparação final dos modelos.
+Também é possível executar os scripts correspondentes em `src/`.
 
-## Resultado preliminar
-
-A base municipal final possui 5.196 municípios e 35 colunas. Na primeira rodada,
-a Ridge usando IDEB 2023 e variáveis do Censo Escolar obteve MAE de 0,360, RMSE
-de 0,488 e R² de 0,688 no conjunto de teste.
+Os resultados são gravados em `results/` e não fazem parte do controle de
+versão. Os dados brutos necessários estão descritos em `data/README.md`.
