@@ -60,18 +60,22 @@ Censo 2022. É uma aproximação, pois os anos de referência são diferentes.
 
 ## Modelagem
 
-Os municípios foram separados em 70% treino, 15% validação e 15% teste, com
-`random_state=42`. A escolha dos modelos foi feita na validação; o teste foi
-preservado para a avaliação final.
+Na primeira rodada, os municípios foram separados em 70% treino, 15% validação
+e 15% teste, com `random_state=42`. Na etapa posterior, os mesmos 780 municípios
+do teste foram preservados, enquanto os outros 4.416 municípios foram usados
+em validação cruzada com cinco partes e embaralhamento (`random_state=42`). A
+escolha final não consultou o teste.
 
 Foram comparados baseline da média, Ridge, Random Forest e
 HistGradientBoosting. A melhor primeira configuração foi Ridge com IDEB 2023 e
 variáveis do Censo Escolar. O resultado no teste foi MAE 0,360, RMSE 0,488 e
 R² 0,688.
 
-Os indicadores educacionais adicionais do INEP ficaram fora da primeira versão
-porque sua inclusão exigiria confirmar granularidade, chave municipal e regras
-de agregação compatíveis.
+As variáveis adicionais de docentes e turmas foram agregadas em um experimento
+separado. Elas não foram escolhidas pela validação cruzada porque não reduziram
+consistentemente o erro. Os indicadores educacionais adicionais do INEP ficaram
+fora porque sua inclusão exigiria confirmar granularidade, chave municipal e
+regras de agregação compatíveis.
 
 ## Critérios de escolha das variáveis
 
@@ -131,3 +135,33 @@ com MAE de aproximadamente 0,360, RMSE de 0,488 e R² de 0,688 no teste.
 
 Esse resultado é preliminar e não deve ser interpretado como causalidade. Ele
 indica apenas o desempenho preditivo observado no protocolo definido.
+
+## Novos experimentos e decisão atual
+
+Foram comparados quatro grupos: baseline, Censo ampliado com docentes e turmas,
+Censo com variáveis do IBGE e a combinação do Censo ampliado com o IBGE. Também
+foram comparados Ridge com `alpha` igual a 0,01, 0,1, 1, 10 e 100 e
+HistGradientBoosting.
+
+A configuração escolhida foi a Ridge com o grupo baseline e `alpha=10`. Na
+validação cruzada, apresentou MAE médio de 0,354 ± 0,008, RMSE médio de 0,487 ±
+0,016 e R² médio de 0,700 ± 0,023. Depois de selecionada, foi treinada em todo
+o conjunto de desenvolvimento e avaliada uma única vez no teste: MAE 0,360,
+RMSE 0,488 e R² 0,688.
+
+O resultado confirma o desempenho da primeira rodada. As variáveis adicionais
+de docentes, turmas e IBGE não trouxeram ganho consistente, portanto o baseline
+foi mantido por ser mais simples e mais fácil de interpretar.
+
+## Limitações e decisões provisórias
+
+O modelo é preditivo e não permite concluir que infraestrutura, PIB ou qualquer
+outra variável cause mudanças no IDEB. A tendência de superestimar municípios
+com IDEB baixo e subestimar municípios com IDEB alto caracteriza regressão à
+média. Ela pode estar relacionada à concentração dos dados em faixas semelhantes,
+à regularização da Ridge e à ausência de variáveis que expliquem melhor os
+casos extremos.
+
+A configuração atual ainda é uma escolha de projeto, não um modelo definitivo.
+Permanecem como próximos experimentos transformações logarítmicas, busca mais
+ampla de hiperparâmetros e investigação dos maiores erros.
