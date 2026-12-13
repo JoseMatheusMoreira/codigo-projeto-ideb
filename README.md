@@ -32,85 +32,58 @@ rodadas de modelagem e avaliação:
 5. agregação das escolas para o nível municipal;
 6. integração dos dados locais do IBGE;
 7. análise exploratória da base final;
-8. treinamento e comparação dos modelos;
-9. experimentos com docentes e turmas;
-10. validação cruzada e avaliação das configurações selecionadas.
+8. modelagem inicial e análise dos erros;
+9. experimentos separados com docentes e turmas;
+10. validação cruzada, transformações e busca de hiperparâmetros;
+11. validação aninhada e análise dos erros fora da amostra.
 
 A base final possui 5.196 municípios e 35 colunas, sem duplicidades ou valores
 nulos após o tratamento definido.
 
 ## Modelagem e experimentos
 
-Foram comparados quatro grupos de variáveis:
+As primeiras rodadas compararam baseline da média, Ridge, Random Forest e
+HistGradientBoosting; depois avaliaram grupos de variáveis com Ridge e
+transformações `log1p`. Docentes e turmas foram testados em grupos separados.
+Essas variáveis não melhoraram as métricas de forma consistente e ficam fora
+dos modelos principais. Os zeros simultâneos de docentes e turmas permanecem
+na base, pois a análise de sensibilidade mostrou que excluí-los afetaria de
+forma desigual municípios rurais e suas proporções de infraestrutura.
 
-- IDEB 2023 + Censo Escolar, usado como baseline;
-- baseline + variáveis adicionais de docentes e turmas;
-- baseline + variáveis do IBGE;
-- baseline + docentes, turmas e IBGE.
+### Modelo principal desta versão
 
-Também foram comparados Ridge, com `alpha` entre 0,01 e 100, e
-HistGradientBoosting. A validação cruzada usou cinco partes nos 4.416 municípios
-de desenvolvimento. O conjunto de teste, com 780 municípios, não participou do
-ajuste nem da seleção dos modelos. Ele foi reutilizado para avaliar a
-configuração selecionada em rodadas distintas; por isso, as métricas de teste
-servem como comparação descritiva e não como avaliações independentes.
-
-Na modelagem inicial, o notebook 10 compara o baseline da média, Ridge, Random
-Forest e HistGradientBoosting. Em seguida, compara grupos de variáveis e valores
-de `alpha` para Ridge, selecionando configurações pela validação. O notebook
-também mostra os resultados no teste e analisa os erros por faixa de IDEB, UF e
-municípios com maiores desvios.
-
-Na validação cruzada posterior, a melhor configuração foi a Ridge com o grupo
-baseline e `alpha=10`:
+A busca do notebook 14 comparou 54 configurações em cinco folds. O menor RMSE
+médio foi obtido por HistGradientBoosting com o grupo `baseline_log1p`: IDEB
+2023 e indicadores agregados do Censo, com `log1p` aplicado ao número de escolas
+e às medidas de matrículas. Docentes/turmas e variáveis do IBGE ficam fora dessa
+configuração. Os parâmetros selecionados foram `max_iter=100`,
+`learning_rate=0,03`, `max_leaf_nodes=15` e `l2_regularization=1`.
 
 | Avaliação | MAE | RMSE | R² |
 |---|---:|---:|---:|
-| Validação cruzada | 0,354 ± 0,008 | 0,487 ± 0,016 | 0,700 ± 0,023 |
-| Teste nesta rodada | 0,360 | 0,488 | 0,688 |
+| Busca por validação cruzada | 0,353 ± 0,008 | 0,482 ± 0,010 | 0,706 ± 0,018 |
+| Teste desta rodada | 0,356 | 0,485 | 0,692 |
 
-Na rodada sem transformação, as variáveis adicionais de docentes, turmas e IBGE
-não produziram ganho consistente. Por isso, o baseline foi mantido como modelo
-principal naquela etapa, por ser mais simples e interpretável.
+O conjunto de teste já foi consultado em outras rodadas. Esses resultados de
+teste são descritivos e não foram usados na seleção. A validação aninhada do
+Notebook 15 repetiu a seleção em cinco folds externos e cinco internos,
+utilizando apenas os 4.416 municípios de desenvolvimento. Nas previsões OOF
+conjuntas, obteve MAE 0,353, RMSE 0,485 e R² 0,703. A seleção variou entre os
+folds: HistGradientBoosting foi escolhido três vezes e Ridge duas; o grupo com
+IBGE apareceu em quatro das cinco escolhas. Isso indica que as diferenças entre
+configurações próximas são pequenas e a escolha de variáveis não é totalmente
+estável.
 
-A análise de erros mostrou regressão à média: o modelo tende a prever acima do
-valor real para municípios com IDEB mais baixo e abaixo do valor real para
-municípios com IDEB mais alto.
+A análise OOF dos maiores erros encontrou mais desvios em municípios com redes
+e matrículas menores. As proporções de infraestrutura não apresentaram um
+padrão uniforme. Esses resultados são descritivos e não demonstram causalidade.
 
-Depois, foram avaliadas transformações `log1p` para variáveis assimétricas de
-tamanho, matrículas, PIB e população. A configuração com menor RMSE médio nessa
-rodada foi Ridge com `alpha=10`, dados do IBGE e `log1p` nessas variáveis:
-
-| Avaliação | MAE | RMSE | R² |
-|---|---:|---:|---:|
-| Validação cruzada | 0,353 ± 0,007 | 0,486 ± 0,015 | 0,700 ± 0,023 |
-| Teste nesta rodada | 0,359 | 0,488 | 0,688 |
-
-O ganho sobre o baseline foi pequeno e não ocorreu de forma uniforme em todas
-as partes da validação. Por isso, a configuração foi tratada como candidata,
-sem evidência forte de que o IBGE melhorasse o modelo.
-
-### Busca ampliada de hiperparâmetros
-
-O notebook `14_busca_hiperparametros.ipynb` executa a busca ampliada diretamente
-em suas células: apresenta a preparação dos dados, as grades de parâmetros, a
-validação cruzada, a seleção e a avaliação no teste. Compara 54 configurações de
-Ridge, Random Forest e HistGradientBoosting em duas versões das entradas:
-baseline com `log1p` e baseline acrescido de variáveis do IBGE com `log1p`.
-
-A melhor configuração pela validação foi HistGradientBoosting com o baseline
-transformado: 100 iterações, `learning_rate=0,03`, até 15 folhas e
-`l2_regularization=1`. O resultado foi:
-
-| Avaliação | MAE | RMSE | R² |
-|---|---:|---:|---:|
-| Validação cruzada | 0,353 ± 0,008 | 0,482 ± 0,010 | 0,706 ± 0,018 |
-| Teste nesta rodada | 0,356 | 0,485 | 0,692 |
-
-O RMSE no teste foi ligeiramente menor que o da Ridge da rodada anterior
-(0,485 contra 0,488). Essa comparação é preliminar: a busca usa um único
-protocolo de divisão, os hiperparâmetros avaliados cobrem uma grade limitada e
-o mesmo conjunto de teste já foi consultado em outras rodadas.
+A simulação de exclusão de escolas com docentes e turmas simultaneamente zerados
+foi feita fora do repositório. A regra removeria 12.013 escolas (17,1% do
+recorte), 98,2% delas rurais; 35,6% dos municípios comparáveis teriam pelo menos
+uma proporção alterada em mais de cinco pontos percentuais, e dois municípios
+perderiam todas as escolas do recorte. A decisão é manter essas escolas e
+conservar as variáveis adicionais de docentes/turmas fora dos modelos principais.
 
 ## Organização
 
@@ -145,6 +118,7 @@ Execute os notebooks na ordem abaixo. Os primeiros preparam as bases; os
 | 12 | `12_validacao_cruzada.ipynb` | Compara modelos e grupos em cinco folds e avalia a configuração selecionada no conjunto de teste. |
 | 13 | `13_avaliacao_transformacoes.ipynb` | Compara entradas originais e transformações `log1p` nas variáveis assimétricas. |
 | 14 | `14_busca_hiperparametros.ipynb` | Executa uma busca ampliada de hiperparâmetros para Ridge, Random Forest e HistGradientBoosting. |
+| 15 | `15_validacao_robustez_erros.ipynb` | Avalia a estabilidade da busca com validação aninhada e compara erros em previsões OOF, sem usar o teste. |
 
 ## Execução
 
@@ -157,7 +131,16 @@ pip install -r requirements.txt
 ```
 
 Com os arquivos em `data/raw/`, execute os notebooks na ordem da tabela. O
-notebook 14 contém a busca de hiperparâmetros em suas próprias células.
+notebook 14 contém a busca de hiperparâmetros; o Notebook 15 executa a validação
+aninhada e a análise dos erros. Se os resultados da validação aninhada não
+estiverem disponíveis em `results/`, o Notebook 15 recalcula os 25 ajustes
+internos por configuração/fold externo.
+
+As saídas ficam salvas nos notebooks quando ajudam a conferir o resultado de
+cada etapa, como tabelas de diagnóstico, métricas e gráficos. Pré-visualizações
+repetidas, logs de depuração e saídas extensas sem valor para a interpretação
+devem ser removidos. Ao atualizar o código ou os dados, execute novamente o
+notebook afetado e salve as saídas correspondentes.
 
 Os resultados são gravados em `results/` e não fazem parte do controle de
 versão. Os dados brutos necessários estão descritos em `data/README.md`.
