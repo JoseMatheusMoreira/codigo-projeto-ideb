@@ -122,7 +122,7 @@ def validate_and_filter(
         malformed_or_parse_errors.append(f"{type(error).__name__}: {error}")
 
     validation = {
-        "source": str(source_path),
+        "source": source_path.name,
         "delimiter": ";",
         "encoding": "latin1",
         "header_columns": len(all_columns),
@@ -187,7 +187,7 @@ def validate_and_filter(
         written_rows += len(chunk)
         first_chunk = False
 
-    validation["output"] = str(output_path)
+    validation["output"] = output_path.relative_to(PROJECT_ROOT).as_posix()
     validation["output_rows"] = written_rows
     validation["output_columns"] = len(SELECTED_COLUMNS)
     validation["output_encoding"] = "utf-8-sig"

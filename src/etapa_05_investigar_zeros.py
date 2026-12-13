@@ -109,7 +109,7 @@ def investigate() -> dict:
 
     zero = data.loc[data["zero_doc_turma"]]
     report = {
-        "source": str(SOURCE_PATH),
+        "source": SOURCE_PATH.name,
         "filtered_rows": len(data),
         "zero_doc_turma_rows": len(zero),
         "zero_doc_turma_percent": round(len(zero) / len(data) * 100, 4),
@@ -135,9 +135,9 @@ def investigate() -> dict:
         "decision": "manter_zeros_observados_e_nao_imputar_nesta_etapa",
         "feature_recommendation": "nao_usar_docentes_e_turmas_ai_na_primeira_modelagem_sem_validacao_conceitual",
         "outputs": {
-            "group_profile": str(PROFILE_PATH),
-            "by_uf": str(UF_PATH),
-            "by_municipality": str(MUNICIPALITY_PATH),
+            "group_profile": PROFILE_PATH.relative_to(PROJECT_ROOT).as_posix(),
+            "by_uf": UF_PATH.relative_to(PROJECT_ROOT).as_posix(),
+            "by_municipality": MUNICIPALITY_PATH.relative_to(PROJECT_ROOT).as_posix(),
         },
     }
     REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")

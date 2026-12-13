@@ -105,7 +105,7 @@ def filter_rows() -> dict:
             "output_columns": 33,
             "rows_preserved_only_by_filter": True,
             "null_treatment_performed": False,
-            "output": str(OUTPUT_PATH),
+            "output": OUTPUT_PATH.relative_to(PROJECT_ROOT).as_posix(),
         }
     )
     REPORT_PATH.write_text(json.dumps(counts, ensure_ascii=False, indent=2), encoding="utf-8")

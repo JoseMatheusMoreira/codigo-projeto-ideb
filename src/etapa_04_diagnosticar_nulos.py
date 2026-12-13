@@ -108,7 +108,7 @@ def diagnose() -> dict:
     }
 
     report = {
-        "input": str(INPUT_PATH),
+        "input": INPUT_PATH.relative_to(PROJECT_ROOT).as_posix(),
         "rows": n_rows,
         "columns": len(data.columns),
         "total_null_cells": int(data.isna().sum().sum()),
@@ -123,7 +123,7 @@ def diagnose() -> dict:
         "rows_with_positive_fund_ai_students": students_positive,
         "negative_count_values": negative_counts,
         "null_treatment_performed": False,
-        "profile_output": str(PROFILE_PATH),
+        "profile_output": PROFILE_PATH.relative_to(PROJECT_ROOT).as_posix(),
     }
     REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report

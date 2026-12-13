@@ -59,8 +59,8 @@ def treat_broadband() -> dict:
     data.to_csv(OUTPUT_PATH, sep=";", index=False, encoding="utf-8-sig")
 
     report = {
-        "input": str(INPUT_PATH),
-        "output": str(OUTPUT_PATH),
+        "input": INPUT_PATH.relative_to(PROJECT_ROOT).as_posix(),
+        "output": OUTPUT_PATH.relative_to(PROJECT_ROOT).as_posix(),
         "rows": len(data),
         "columns": len(data.columns),
         "original_nulls_in_broadband": changed,

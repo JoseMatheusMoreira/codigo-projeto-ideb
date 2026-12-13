@@ -9,7 +9,7 @@ contém uma linha por coluna efetivamente disponível na base final.
 | Fonte | Arquivo utilizado | Ano/período | Data de download | Observações |
 |---|---|---:|---|---|
 | IDEB/INEP | `data/raw/ideb_anos_iniciais_municipios_2025.xlsx` | 2023/2025 | 2026-11-15 | Aba `IDEB_AI_MUNICÍPIOS`; cabeçalho na linha 10 do Excel |
-| Censo Escolar/INEP | `data/raw` fornecido pelo usuário; microdados de educação básica | 2024 | Diretório local fornecido pelo usuário | Agregação para município |
+| Censo Escolar/INEP | `data/raw/microdados_ed_basica_2024.csv.gz` | 2024 | Incluído no repositório | Microdados agregados para município |
 | Indicadores Educacionais/INEP | não integrado | 2024 | — | Extensão futura |
 | IBGE | `data/raw/pib_municipios_2023.csv` e `data/raw/censo_2022.csv` | 2022/2023 | Arquivos CSV baixados do SIDRA | PIB e população |
 

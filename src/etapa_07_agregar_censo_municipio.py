@@ -90,8 +90,8 @@ def aggregate_censo() -> dict:
             "CO_ENTIDADE": "contagem de escolas únicas",
         },
         "outputs": {
-            "censo_aggregate": str(OUTPUT_CENSO),
-            "ideb_censo_merge": str(OUTPUT_MERGED),
+            "censo_aggregate": OUTPUT_CENSO.relative_to(PROJECT_ROOT).as_posix(),
+            "ideb_censo_merge": OUTPUT_MERGED.relative_to(PROJECT_ROOT).as_posix(),
         },
     }
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)

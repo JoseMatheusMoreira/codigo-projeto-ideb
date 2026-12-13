@@ -8,7 +8,8 @@ prever o IDEB 2025 dos anos iniciais das redes municipais brasileiras. O IDEB
 
 ## Fontes
 
-- IDEB 2023 e 2025: arquivo municipal do INEP fornecido para o projeto;
+- IDEB 2023 e 2025: arquivo municipal do INEP incluído em
+  `data/raw/ideb_anos_iniciais_municipios_2025.xlsx`;
 - Censo Escolar 2024: microdados da educação básica do INEP;
 - PIB municipal: arquivo manual da tabela 5938 do SIDRA/IBGE, ano 2023;
 - população residente: arquivo manual da tabela 9514 do SIDRA/IBGE, ano 2022.
@@ -64,7 +65,9 @@ Na primeira rodada, os municípios foram separados em 70% treino, 15% validaçã
 e 15% teste, com `random_state=42`. Na etapa posterior, os mesmos 780 municípios
 do teste foram preservados, enquanto os outros 4.416 municípios foram usados
 em validação cruzada com cinco partes e embaralhamento (`random_state=42`). A
-escolha final não consultou o teste.
+seleção de cada configuração foi feita com treino, validação ou validação
+cruzada, sem usar as métricas do teste como critério de escolha. O mesmo teste
+foi reutilizado para avaliar as configurações selecionadas em rodadas distintas.
 
 Foram comparados baseline da média, Ridge, Random Forest e
 HistGradientBoosting. A melhor primeira configuração foi Ridge com IDEB 2023 e
@@ -146,8 +149,9 @@ HistGradientBoosting.
 A configuração escolhida foi a Ridge com o grupo baseline e `alpha=10`. Na
 validação cruzada, apresentou MAE médio de 0,354 ± 0,008, RMSE médio de 0,487 ±
 0,016 e R² médio de 0,700 ± 0,023. Depois de selecionada, foi treinada em todo
-o conjunto de desenvolvimento e avaliada uma única vez no teste: MAE 0,360,
-RMSE 0,488 e R² 0,688.
+o conjunto de desenvolvimento e avaliada no teste: MAE 0,360, RMSE 0,488 e
+R² 0,688. Essa avaliação é referente a esta rodada; o conjunto de teste também
+foi usado nas demais rodadas do projeto.
 
 O resultado confirma o desempenho da primeira rodada. As variáveis adicionais
 de docentes, turmas e IBGE não trouxeram ganho consistente, portanto o baseline
@@ -163,11 +167,11 @@ média. Ela pode estar relacionada à concentração dos dados em faixas semelha
 casos extremos.
 
 A configuração atual ainda é uma escolha de projeto, não um modelo definitivo.
-Permanecem como próximos experimentos uma busca mais ampla de hiperparâmetros,
-uma comparação de estabilidade entre as configurações próximas e a investigação
-dos maiores erros.
+Após a busca ampliada, permanecem como próximos passos comparar a estabilidade
+das configurações próximas, revisar os maiores erros e consolidar a escolha do
+modelo com base em desempenho, simplicidade e limitações do protocolo.
 
-## Revisão metodológica final antes das transformações
+## Verificações metodológicas antes dos experimentos de transformação
 
 Antes de iniciar os testes de transformação, foram conferidos os pontos que
 podem invalidar a comparação dos modelos:
@@ -188,17 +192,19 @@ podem invalidar a comparação dos modelos:
 - imputação e padronização ficam dentro do pipeline, sendo ajustadas somente
   nas amostras de treinamento.
 
-Há uma ressalva de rastreabilidade: a etapa exploratória de treinos ampliados
-gerou métricas de teste por grupo em `treinos_ampliados_teste_por_grupo.csv`.
-Essas métricas não foram usadas para escolher o modelo. A decisão final deve
-ser baseada na validação cruzada da etapa 13 e na avaliação única do teste
-registrada em `validacao_cruzada_modelo_final.json`.
+Há uma ressalva metodológica: rodadas anteriores, incluindo os treinos
+ampliados, também calcularam métricas no mesmo conjunto de teste. Essas métricas
+não foram usadas para escolher as configurações, mas o teste foi consultado em
+mais de uma rodada. Portanto, os resultados de teste não são avaliações
+independentes e devem ser apresentados como comparações descritivas; a seleção
+deve continuar baseada na validação cruzada.
 
-Conclusão da revisão: o pipeline está metodologicamente adequado para iniciar
-os experimentos de transformação, desde que o mesmo conjunto de teste continue
-intocado e cada transformação seja aprendida dentro do pipeline. Permanecem
-como limitações a natureza retrospectiva do alvo, a ausência de variáveis que
-expliquem os casos extremos e a interpretação aproximada do PIB per capita.
+Naquele ponto, a revisão confirmou que o pipeline podia avançar para os
+experimentos de transformação: o pré-processamento era ajustado dentro dos
+pipelines e o teste permanecia fora do ajuste e da seleção. O teste já era
+consultado para avaliação de rodadas anteriores. Permanecem como limitações a
+natureza retrospectiva do alvo, a ausência de variáveis que expliquem os casos
+extremos e a interpretação aproximada do PIB per capita.
 
 ## Avaliação de transformações
 
@@ -216,9 +222,9 @@ de escolas (11,40). As proporções e o IDEB não foram transformados.
 
 Pelo menor RMSE médio na validação cruzada, a configuração selecionada foi
 `ibge_log1p` com Ridge e `alpha=10`. Ela obteve MAE médio de 0,353 ± 0,007,
-RMSE médio de 0,486 ± 0,015 e R² médio de 0,700 ± 0,023. No mesmo teste de
-780 municípios, avaliado uma única vez, obteve MAE 0,359, RMSE 0,488 e R²
-0,688.
+RMSE médio de 0,486 ± 0,015 e R² médio de 0,700 ± 0,023. Na avaliação desta
+configuração no mesmo teste de 780 municípios, obteve MAE 0,359, RMSE 0,488 e
+R² 0,688. Esse conjunto também foi usado em outras rodadas.
 
 O ganho em relação ao baseline sem transformação foi pequeno: o RMSE médio
 passou de 0,487 para 0,486. A diferença entre `ibge_log1p` e o baseline com
@@ -227,3 +233,20 @@ Assim, o resultado indica que a transformação reduz a influência da assimetri
 mas ainda não prova que o IBGE ofereça um ganho robusto. A escolha deve ser
 reavaliada junto com simplicidade e interpretação antes de declarar um modelo
 definitivo.
+
+## Busca ampliada de hiperparâmetros
+
+Na busca ampliada, foram avaliadas 54 configurações com validação
+cruzada de cinco partes nos mesmos 4.416 municípios de desenvolvimento. Foram
+comparados Ridge, Random Forest e HistGradientBoosting nas representações
+`baseline_log1p` e `ibge_log1p`. O teste de 780 municípios não participou da
+busca nem da seleção, mas já havia sido usado para avaliação em rodadas
+anteriores.
+
+A melhor configuração na validação foi HistGradientBoosting no grupo
+`baseline_log1p`, com 100 iterações, taxa de aprendizado 0,03, até 15 folhas e
+regularização L2 igual a 1. Obteve RMSE médio 0,482 ± 0,010, MAE médio
+0,353 ± 0,008 e R² médio 0,706 ± 0,018. No teste, obteve MAE 0,356, RMSE
+0,485 e R² 0,692. Essa rodada supera levemente os resultados anteriores em
+RMSE. A configuração permanece candidata até a revisão de estabilidade e das
+limitações da busca.
