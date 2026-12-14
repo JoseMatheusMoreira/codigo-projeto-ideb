@@ -2,8 +2,8 @@
 CO_MUNICIPIO,INEP/IBGE,—,Código IBGE do município,identificador,município,chave,não,usado somente como chave de integração; não entra como preditor
 VL_OBSERVADO_2023,IDEB/INEP,2023,IDEB observado dos anos iniciais da rede municipal,numérico,pontos de IDEB,valor original,sim,histórico
 VL_OBSERVADO_2025,IDEB/INEP,2025,IDEB observado dos anos iniciais da rede municipal,numérico,pontos de IDEB,alvo,não,usado somente como y
-SG_UF,Censo Escolar/INEP,2024,Sigla da unidade federativa do município,categórico,texto,identificação,não,fora do modelo atual
-NO_MUNICIPIO_x,Censo Escolar/INEP,2024,Nome do município,categórico,texto,identificação,não,fora do modelo atual
+SG_UF,Censo Escolar/INEP,2024,Sigla da unidade federativa do município,categórico,texto,identificação,não,identificação da região na análise dos erros
+NO_MUNICIPIO_x,Censo Escolar/INEP,2024,Nome do município,categórico,texto,identificação,não,usado apenas para identificação
 n_escolas,Censo Escolar/INEP,2024,Número de escolas municipais ativas com anos iniciais,contagem,escolas,contagem única de CO_ENTIDADE,sim,agregado por município
 total_matriculas_fund_ai,Censo Escolar/INEP,2024,Total de matrículas dos anos iniciais,contagem,matrículas,soma,sim,agregado por município
 media_matriculas_fund_ai,Censo Escolar/INEP,2024,Média de matrículas dos anos iniciais por escola,contagem resumida,matrículas/escola,média,sim,agregado por município

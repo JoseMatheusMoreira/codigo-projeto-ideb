@@ -47,13 +47,11 @@ A comparação inicial incluiu a previsão pela média, Ridge, Random Forest e
 HistGradientBoosting. Os experimentos seguintes avaliaram grupos de variáveis com Ridge e
 transformações `log1p`. Docentes e turmas foram testados em grupos separados.
 Essas variáveis não melhoraram as métricas de forma consistente e ficam fora
-dos modelos principais. Os zeros simultâneos de docentes e turmas permanecem
-na base, pois a análise de sensibilidade mostrou que excluí-los afetaria de
-forma desigual municípios rurais e suas proporções de infraestrutura.
+dos modelos principais.
 
 ### Modelo principal do estudo
 
-A busca do notebook 14 comparou 54 configurações em cinco folds. O menor RMSE
+A busca do Notebook 14 comparou 54 configurações em cinco folds. O menor RMSE
 médio foi obtido por HistGradientBoosting com o grupo `baseline_log1p`: IDEB
 2023 e indicadores agregados do Censo, com `log1p` aplicado ao número de escolas
 e às medidas de matrículas. Docentes/turmas e variáveis do IBGE ficam fora dessa
@@ -63,19 +61,24 @@ configuração. São 27 entradas ao todo. Os parâmetros selecionados foram `max
 | Avaliação | MAE | RMSE | R² |
 |---|---:|---:|---:|
 | Busca por validação cruzada | 0,353 ± 0,008 | 0,482 ± 0,010 | 0,706 ± 0,018 |
-| Teste desta rodada | 0,356 | 0,485 | 0,692 |
+| Teste do modelo selecionado | 0,356 | 0,485 | 0,692 |
 
-O conjunto de teste já foi consultado em outras rodadas. Esses resultados de
-teste são descritivos e não foram usados na seleção. A validação aninhada do
-Notebook 15 repetiu a seleção em cinco folds externos e cinco internos,
-utilizando apenas os 4.416 municípios de desenvolvimento. Cada município teve uma previsão externa (*out-of-fold*, OOF),
-feita sem sua participação no ajuste ou na seleção. Em conjunto, o procedimento obteve MAE 0,353, RMSE 0,485 e R² 0,703. A seleção variou entre os
-folds: HistGradientBoosting foi escolhido três vezes e Ridge duas; o grupo com
-IBGE apareceu em quatro das cinco escolhas. Isso indica que as diferenças entre
-configurações próximas são pequenas e a escolha de variáveis não é totalmente
-estável.
+Os 780 municípios do teste já haviam sido avaliados em experimentos anteriores.
+As métricas de teste têm caráter descritivo. O critério de seleção foi o RMSE
+médio na validação cruzada.
 
-Entre os 221 municípios com maiores erros absolutos, as medianas foram de
+O Notebook 15 avaliou a estabilidade da seleção nos 4.416 municípios de
+desenvolvimento, com cinco divisões externas e cinco internas. Cada município
+recebeu uma previsão externa (*out-of-fold*, OOF), sem participar da escolha
+ou do ajuste do modelo que gerou essa previsão. Em conjunto, as previsões
+tiveram MAE de 0,353, RMSE de 0,485 e R² de 0,703.
+
+A seleção variou entre as divisões externas. O HistGradientBoosting venceu
+em três e a Ridge em duas. O grupo com dados do IBGE apareceu em quatro das
+cinco escolhas. As pequenas diferenças nas métricas entre configurações
+não permitem concluir que um grupo de variáveis seja sempre superior.
+
+Entre os 221 municípios com maiores erros absolutos nas previsões OOF, as medianas foram de
 4 escolas e 369 matrículas. Entre os demais, foram de 7 escolas e 755 matrículas. As proporções de infraestrutura não apresentaram um
 padrão uniforme. Esses resultados são descritivos e não demonstram causalidade.
 
@@ -93,8 +96,9 @@ percentuais. Por isso, as escolas permanecem no cálculo dos indicadores.
 - `docs/`: decisões metodológicas e dicionários de variáveis;
 - `results/`: resultados gerados localmente, ignorados pelo Git.
 
-As decisões de preparação, modelagem, limitações e resultados estão em
-[`docs/decisoes_metodologicas.md`](docs/decisoes_metodologicas.md).
+As [decisões metodológicas](docs/decisoes_metodologicas.md) detalham a preparação,
+a avaliação e as limitações do estudo. O [dicionário de variáveis](docs/dicionario_de_variaveis.md)
+descreve as fontes, as colunas e os grupos de preditores.
 
 ## Notebooks e etapas do pipeline
 
@@ -108,21 +112,21 @@ de relatórios ou previsões salvos por outro notebook.
 
 | Ordem | Notebook | Função no pipeline |
 |---:|---|---|
-| 1 | `01_preparacao_ideb_municipal.ipynb` | Filtra a rede municipal, prepara IDEB 2023 e 2025 e verifica cobertura e chaves. |
-| 2 | `02_selecao_colunas_censo_escolar.ipynb` | Valida o formato dos microdados do Censo 2024 e seleciona as colunas necessárias. |
-| 3 | `03_filtro_linhas_censo_escolar.ipynb` | Mantém escolas municipais ativas com oferta dos anos iniciais e confere cobertura frente ao IDEB. |
-| 4 | `04_diagnostico_nulos_censo.ipynb` | Examina valores ausentes e relações entre variáveis para orientar o tratamento. |
-| 5 | `05_analise_zeros_doc_turmas.ipynb` | Investiga escolas com docentes e turmas dos anos iniciais simultaneamente zerados. |
-| 6 | `06_tratamento_banda_larga.ipynb` | Aplica a regra estrutural para nulos de banda larga quando não há internet. |
-| 7 | `07_agregacao_censo_municipio.ipynb` | Agrega indicadores e matrículas das escolas para o município e integra ao IDEB. |
-| 8 | `08_integracao_ibge.ipynb` | Integra PIB 2023 e população 2022 aos municípios e calcula PIB per capita aproximado. |
-| 9 | `09_analise_base_final.ipynb` | Explora distribuições, correlações, valores atípicos e diferenças entre municípios. |
-| 10 | `10_modelagem_e_analise_erros.ipynb` | Compara modelos iniciais, testa grupos de variáveis com Ridge e analisa previsões e erros. |
-| 11 | `11_treinos_ampliados.ipynb` | Testa variáveis agregadas de docentes e turmas em experimentos separados. |
-| 12 | `12_validacao_cruzada.ipynb` | Compara modelos e grupos em cinco folds e avalia a configuração selecionada no conjunto de teste. |
-| 13 | `13_avaliacao_transformacoes.ipynb` | Compara entradas originais e transformações `log1p` nas variáveis assimétricas. |
-| 14 | `14_busca_hiperparametros.ipynb` | Executa uma busca ampliada de hiperparâmetros para Ridge, Random Forest e HistGradientBoosting. |
-| 15 | `15_validacao_robustez_erros.ipynb` | Avalia a estabilidade da busca com validação aninhada e compara erros em previsões OOF, sem usar o teste. |
+| 1 | [`01_preparacao_ideb_municipal.ipynb`](notebooks/01_preparacao_ideb_municipal.ipynb) | Filtra a rede municipal, prepara IDEB 2023 e 2025 e verifica cobertura e chaves. |
+| 2 | [`02_selecao_colunas_censo_escolar.ipynb`](notebooks/02_selecao_colunas_censo_escolar.ipynb) | Valida o formato dos microdados do Censo 2024 e seleciona as colunas necessárias. |
+| 3 | [`03_filtro_linhas_censo_escolar.ipynb`](notebooks/03_filtro_linhas_censo_escolar.ipynb) | Mantém escolas municipais ativas com oferta dos anos iniciais e confere cobertura frente ao IDEB. |
+| 4 | [`04_diagnostico_nulos_censo.ipynb`](notebooks/04_diagnostico_nulos_censo.ipynb) | Examina valores ausentes e relações entre variáveis para orientar o tratamento. |
+| 5 | [`05_analise_zeros_doc_turmas.ipynb`](notebooks/05_analise_zeros_doc_turmas.ipynb) | Investiga escolas com docentes e turmas dos anos iniciais simultaneamente zerados. |
+| 6 | [`06_tratamento_banda_larga.ipynb`](notebooks/06_tratamento_banda_larga.ipynb) | Aplica a regra estrutural para nulos de banda larga quando não há internet. |
+| 7 | [`07_agregacao_censo_municipio.ipynb`](notebooks/07_agregacao_censo_municipio.ipynb) | Agrega indicadores e matrículas das escolas para o município e integra ao IDEB. |
+| 8 | [`08_integracao_ibge.ipynb`](notebooks/08_integracao_ibge.ipynb) | Integra PIB 2023 e população 2022 aos municípios e calcula PIB per capita aproximado. |
+| 9 | [`09_analise_base_final.ipynb`](notebooks/09_analise_base_final.ipynb) | Explora distribuições, correlações, valores atípicos e diferenças entre municípios. |
+| 10 | [`10_modelagem_e_analise_erros.ipynb`](notebooks/10_modelagem_e_analise_erros.ipynb) | Compara modelos iniciais, testa grupos de variáveis com Ridge e analisa previsões e erros. |
+| 11 | [`11_treinos_ampliados.ipynb`](notebooks/11_treinos_ampliados.ipynb) | Testa variáveis agregadas de docentes e turmas em experimentos separados. |
+| 12 | [`12_validacao_cruzada.ipynb`](notebooks/12_validacao_cruzada.ipynb) | Compara modelos e grupos em cinco folds e avalia a configuração selecionada no conjunto de teste. |
+| 13 | [`13_avaliacao_transformacoes.ipynb`](notebooks/13_avaliacao_transformacoes.ipynb) | Compara entradas originais e transformações `log1p` nas variáveis assimétricas. |
+| 14 | [`14_busca_hiperparametros.ipynb`](notebooks/14_busca_hiperparametros.ipynb) | Executa uma busca ampliada de hiperparâmetros para Ridge, Random Forest e HistGradientBoosting. |
+| 15 | [`15_validacao_robustez_erros.ipynb`](notebooks/15_validacao_robustez_erros.ipynb) | Avalia a estabilidade da busca com validação aninhada e compara erros em previsões OOF, sem usar o teste. |
 
 ## Execução
 
