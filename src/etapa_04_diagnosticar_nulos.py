@@ -1,6 +1,4 @@
-"""Diagnóstico de nulos, zeros e consistência da base Censo já filtrada.
-
-Não imputa, não recodifica e não remove valores.
+"""Descreve ausências e zeros nas escolas municipais com anos iniciais.
 """
 
 from pathlib import Path
@@ -47,16 +45,20 @@ def diagnose() -> dict:
 
         if column in identifier_columns:
             category = "identificacao_filtro"
-            recommendation = "manter; não imputar"
+            recommendation = "Preservar as chaves e os códigos de classificação."
         elif column in binary_columns:
             category = "indicador_binario"
-            recommendation = "zero parece categoria válida; avaliar nulo por variável"
+            recommendation = (
+                "Atribuir zero à ausência somente quando IN_INTERNET = 0."
+                if column == "IN_BANDA_LARGA"
+                else "Preservar o zero como resposta negativa."
+            )
         elif column in count_columns:
             category = "contagem"
-            recommendation = "zero pode ser válido; validar coerência antes de imputar"
+            recommendation = "Preservar as contagens observadas, inclusive os zeros."
         else:
             category = "outro"
-            recommendation = "avaliar definição no dicionário"
+            recommendation = "Consultar a definição no dicionário do Censo."
 
         records.append(
             {

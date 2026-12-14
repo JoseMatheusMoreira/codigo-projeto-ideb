@@ -31,7 +31,7 @@ def treat_broadband() -> dict:
             "A regra estrutural não é válida: há inconsistências entre IN_INTERNET e IN_BANDA_LARGA."
         )
 
-    # Regra documentada: sem internet, banda larga não é aplicável e recebe 0.
+    # A pergunta sobre banda larga só se aplica às escolas com internet.
     data["IN_BANDA_LARGA"] = data["IN_BANDA_LARGA"].fillna(0).astype("int8")
 
     if data["IN_BANDA_LARGA"].isna().any():

@@ -1,4 +1,4 @@
-"""Aplica o filtro metodológico de linhas do Censo, sem tratar nulos."""
+"""Seleciona escolas municipais em funcionamento com oferta dos anos iniciais."""
 
 from pathlib import Path
 import json
@@ -21,7 +21,7 @@ def _municipality_keys(values: pd.Series) -> set[str]:
 def filter_rows() -> dict:
     """Filtra rede municipal, escola ativa e oferta de anos iniciais."""
     if not INPUT_PATH.exists():
-        raise FileNotFoundError(f"Arquivo de entrada não encontrado: {INPUT_PATH}")
+        raise FileNotFoundError(f"Arquivo de entrada não encontrado: {INPUT_PATH.name}")
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)

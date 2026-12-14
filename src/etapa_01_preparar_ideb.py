@@ -25,7 +25,7 @@ def prepare_base(project_root: str | Path | None = None) -> dict:
     results_dir.mkdir(parents=True, exist_ok=True)
 
     if not source_path.exists():
-        raise FileNotFoundError(f"Arquivo de entrada não encontrado: {source_path}")
+        raise FileNotFoundError(f"Arquivo de entrada não encontrado: {source_path.name}")
 
     raw = pd.read_excel(source_path, header=HEADER_ROW)
     required_columns = {
@@ -120,4 +120,4 @@ def prepare_base(project_root: str | Path | None = None) -> dict:
 if __name__ == "__main__":
     result = prepare_base()
     print(result["summary"].to_string(index=False))
-    print(f"\nBase salva em: {result['output_path']}")
+    print(f"\nBase salva em: {result['output_path'].relative_to(Path(__file__).resolve().parents[1]).as_posix()}")

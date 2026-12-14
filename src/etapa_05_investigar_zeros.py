@@ -51,7 +51,6 @@ def investigate() -> dict:
         low_memory=False,
     )
 
-    # Reproduz o recorte adotado no projeto. Nenhum nulo é preenchido.
     data = data.loc[
         data["TP_DEPENDENCIA"].eq(3)
         & data["TP_SITUACAO_FUNCIONAMENTO"].eq(1)

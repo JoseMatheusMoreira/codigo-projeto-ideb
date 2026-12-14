@@ -28,7 +28,7 @@ Os 10.177 valores ausentes de banda larga ocorreram quando a escola declarou nã
 
 Os zeros simultâneos dessas duas contagens foram mantidos, sem imputação e sem exclusão. Eles aparecem em 12.013 escolas (17,1% do recorte), todas com matrículas positivas nos anos iniciais; 98,2% estão em área rural. A análise de sensibilidade mostrou que excluí-las removeria 29,7% das escolas rurais e 0,7% das urbanas, afetaria 2.252 municípios e deixaria dois sem escolas. Para cada município, foram comparadas as 22 proporções antes e depois da exclusão. Entre os 5.560 municípios que manteriam escolas nas duas situações, 35,6% teriam ao menos uma proporção alterada em mais de cinco pontos percentuais. Os dois municípios sem escolas após a exclusão já estavam fora da base de modelagem. Entre os 5.196 municípios modelados, a parcela afetada seria de 36,3%. O 95º percentil da mudança absoluta foi 30 pontos percentuais para `prop_rural` e cerca de 25–27 pontos para algumas proporções de infraestrutura. Por isso, a regra atual preserva esses registros e mantém o denominador baseado em todas as escolas elegíveis.
 
-As variáveis adicionais de docentes e turmas — totais, médias, medianas e proporção de escolas com ambos os valores zerados — foram testadas em experimentos separados. Elas não melhoraram as métricas de forma consistente. A decisão atual é mantê-las fora dos modelos principais e não excluir as escolas com zeros simultâneos. A análise de sensibilidade é exploratória e não substitui a conferência do significado operacional das variáveis na documentação do Censo.
+As variáveis adicionais de docentes e turmas — totais, médias, medianas e proporção de escolas com ambos os valores zerados — foram testadas em experimentos separados. Elas não melhoraram as métricas de forma consistente. Por isso, os modelos principais usam os indicadores calculados com todas as escolas elegíveis e deixam de fora as variáveis adicionais de docentes e turmas. A análise de sensibilidade é exploratória e não substitui a conferência do significado operacional das variáveis na documentação do Censo.
 
 ## Variáveis do IBGE
 
@@ -40,9 +40,9 @@ A divisão aleatória (`random_state=42`) separou 3.637 municípios para treino,
 
 A análise exploratória inicial descreveu a amostra completa, inclusive a distribuição do alvo. O conjunto de teste foi consultado em várias rodadas do projeto. As métricas nele são, portanto, descritivas e não constituem avaliações independentes. A validação aninhada do Notebook 15 utiliza somente o desenvolvimento: cinco folds externos, cada qual com seleção em cinco folds internos. A parte externa estima o desempenho do processo de seleção; cada município recebe uma previsão externa (*out-of-fold*, OOF) sem participar do ajuste ou da seleção que a gerou. Essa avaliação não consulta o conjunto de teste.
 
-## Modelo principal desta versão
+## Modelo principal
 
-Pelo menor RMSE médio na busca completa, o modelo principal desta versão é HistGradientBoosting com o grupo `baseline_log1p`: IDEB 2023 e variáveis agregadas do Censo; `log1p` em número de escolas e medidas de matrículas; sem as variáveis adicionais de docentes/turmas e sem as variáveis do IBGE. Os parâmetros selecionados são `max_iter=100`, `learning_rate=0.03`, `max_leaf_nodes=15` e `l2_regularization=1.0`.
+Pelo menor RMSE médio na busca completa, o modelo principal é HistGradientBoosting com o grupo `baseline_log1p`: IDEB 2023 e variáveis agregadas do Censo; `log1p` em número de escolas e medidas de matrículas; sem as variáveis adicionais de docentes/turmas e sem as variáveis do IBGE. Os parâmetros selecionados são `max_iter=100`, `learning_rate=0.03`, `max_leaf_nodes=15` e `l2_regularization=1.0`.
 
 Na validação cruzada da busca, essa configuração obteve MAE 0,3533 ± 0,0076, RMSE 0,4819 ± 0,0103 e R² 0,7057 ± 0,0185. Na validação aninhada, o procedimento de seleção variou entre folds: HistGradientBoosting foi escolhido em três, Ridge em dois; o grupo com IBGE foi escolhido em quatro folds. As previsões OOF conjuntas do procedimento tiveram MAE 0,3534, RMSE 0,4853 e R² 0,7028. Essa variação mostra que diferenças pequenas entre configurações e grupos não devem ser tratadas como evidência forte de superioridade.
 
@@ -58,4 +58,6 @@ A amostra disponível e os dados agregados limitam a capacidade de representar d
 
 ## Reprodução
 
-Execute os notebooks de `notebooks/01_preparacao_ideb_municipal.ipynb` a `notebooks/15_validacao_robustez_erros.ipynb`, na ordem descrita no README. As etapas iniciais geram as bases processadas; as etapas de modelagem leem essas bases e executam experimentos próprios. O Notebook 15 recalcula a validação aninhada em cada execução e verifica a cobertura dos municípios pelo código do IBGE. Os arquivos da pasta `results/` são saídas locais ignoradas pelo Git; os notebooks guardam as saídas selecionadas para facilitar a leitura.
+Os notebooks 01 a 08 utilizam as funções de `src/` para preparar os dados em `data/processed/`. O Notebook 09 calcula os diagnósticos da base municipal e os notebooks 10 a 15 contêm os experimentos de modelagem. A sequência completa está no README.
+
+O Notebook 15 recalcula as previsões externas a cada execução. A verificação pelo código municipal garante uma previsão por município de desenvolvimento. As tabelas, os gráficos e os relatórios são gerados localmente em `results/`.

@@ -6,9 +6,8 @@ ajudam a estimar o IDEB de 2025 dos anos iniciais das redes municipais brasileir
 O recorte considera o ano de referência de cada indicador, independentemente
 da data de divulgação.
 
-O projeto tem finalidade preditiva: o resultado não deve ser interpretado como
-uma relação causal entre infraestrutura, contexto econômico e desempenho
-escolar.
+A análise é preditiva. As associações observadas não permitem atribuir efeitos
+causais à infraestrutura escolar ou ao contexto econômico.
 
 ## Dados utilizados
 
@@ -22,7 +21,7 @@ O alvo é `VL_OBSERVADO_2025`. O IDEB 2023 é usado como informação histórica
 código e o nome do município servem apenas para identificação e não entram como
 variáveis preditoras.
 
-## Estado atual do pipeline
+## Etapas da análise
 
 O pipeline cobre a preparação dos dados, a análise exploratória e várias
 rodadas de modelagem e avaliação:
@@ -44,15 +43,15 @@ nulos após o tratamento definido.
 
 ## Modelagem e experimentos
 
-As primeiras rodadas compararam baseline da média, Ridge, Random Forest e
-HistGradientBoosting; depois avaliaram grupos de variáveis com Ridge e
+A comparação inicial incluiu a previsão pela média, Ridge, Random Forest e
+HistGradientBoosting. Os experimentos seguintes avaliaram grupos de variáveis com Ridge e
 transformações `log1p`. Docentes e turmas foram testados em grupos separados.
 Essas variáveis não melhoraram as métricas de forma consistente e ficam fora
 dos modelos principais. Os zeros simultâneos de docentes e turmas permanecem
 na base, pois a análise de sensibilidade mostrou que excluí-los afetaria de
 forma desigual municípios rurais e suas proporções de infraestrutura.
 
-### Modelo principal desta versão
+### Modelo principal do estudo
 
 A busca do notebook 14 comparou 54 configurações em cinco folds. O menor RMSE
 médio foi obtido por HistGradientBoosting com o grupo `baseline_log1p`: IDEB
@@ -76,8 +75,8 @@ IBGE apareceu em quatro das cinco escolhas. Isso indica que as diferenças entre
 configurações próximas são pequenas e a escolha de variáveis não é totalmente
 estável.
 
-A análise OOF dos maiores erros encontrou mais desvios em municípios com redes
-e matrículas menores. As proporções de infraestrutura não apresentaram um
+Entre os 221 municípios com maiores erros absolutos, as medianas foram de
+4 escolas e 369 matrículas. Entre os demais, foram de 7 escolas e 755 matrículas. As proporções de infraestrutura não apresentaram um
 padrão uniforme. Esses resultados são descritivos e não demonstram causalidade.
 
 Excluir as 12.013 escolas com docentes e turmas simultaneamente zerados
@@ -90,7 +89,7 @@ percentuais. Por isso, as escolas permanecem no cálculo dos indicadores.
 - `data/raw/`: arquivos brutos usados pelo pipeline;
 - `data/processed/`: bases geradas durante o processamento;
 - `notebooks/`: execução documentada das etapas;
-- `src/`: scripts de preparação, análise e modelagem;
+- `src/`: funções de leitura, validação, tratamento e integração usadas pelos notebooks 01 a 08;
 - `docs/`: decisões metodológicas e dicionários de variáveis;
 - `results/`: resultados gerados localmente, ignorados pelo Git.
 
@@ -99,8 +98,13 @@ As decisões de preparação, modelagem, limitações e resultados estão em
 
 ## Notebooks e etapas do pipeline
 
-Execute os notebooks na ordem abaixo. Os primeiros preparam as bases; os
-últimos fazem análise exploratória, modelagem e experimentos.
+A execução segue a ordem numérica dos notebooks, com as células de cima para baixo.
+Os notebooks 01 a 08 chamam as funções de `src/` automaticamente durante a preparação dos dados.
+
+A partir da base municipal gerada no Notebook 08, os notebooks 09 a 15
+contêm o código das próprias análises. Os notebooks 11 e 12 também leem
+a tabela de escolas tratada no Notebook 06. Nenhum experimento precisa
+de relatórios ou previsões salvos por outro notebook.
 
 | Ordem | Notebook | Função no pipeline |
 |---:|---|---|
@@ -139,11 +143,7 @@ divisões externas, com cinco divisões internas em cada uma. Ao todo são
 Cada execução recalcula as previsões externas e substitui os relatórios
 locais ao concluir a busca.
 
-As saídas ficam salvas nos notebooks quando ajudam a conferir o resultado de
-cada etapa, como tabelas de diagnóstico, métricas e gráficos. Pré-visualizações
-repetidas, logs de depuração e saídas extensas sem valor para a interpretação
-devem ser removidos. Ao atualizar o código ou os dados, execute novamente o
-notebook afetado e salve as saídas correspondentes.
-
-Os resultados são gravados em `results/` e não fazem parte do controle de
-versão. Os dados brutos necessários estão descritos em `data/README.md`.
+As tabelas e os gráficos salvos nos notebooks permitem consultar os resultados
+sem executar os treinos. Os arquivos em `results/` são gerados localmente e
+ficam fora do controle de versão. A lista dos dados brutos está em
+[`data/README.md`](data/README.md).

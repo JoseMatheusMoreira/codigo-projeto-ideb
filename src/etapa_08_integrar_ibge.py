@@ -122,7 +122,7 @@ def main() -> dict:
 
     if not PIB_FILE.exists() or not POP_FILE.exists():
         raise FileNotFoundError(
-            "Coloque pib_municipios_2023.csv e censo_2022.csv em data/raw antes de executar a etapa 8."
+            "A integração requer pib_municipios_2023.csv e censo_2022.csv em data/raw."
         )
 
     base = pd.read_csv(PROCESSED / "base_ideb_censo_2024.csv")

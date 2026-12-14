@@ -1,6 +1,6 @@
 """Valida o formato do Censo Escolar 2024 e seleciona colunas relevantes.
 
-Esta etapa não trata valores nulos nem filtra linhas. O arquivo bruto não é alterado.
+A seleção preserva todas as escolas e os valores originais.
 """
 
 from pathlib import Path
@@ -65,7 +65,7 @@ def validate_and_filter(
 ) -> dict:
     """Valida estrutura e grava apenas as colunas selecionadas."""
     if not source_path.exists():
-        raise FileNotFoundError(f"Fonte não encontrada: {source_path}")
+        raise FileNotFoundError(f"Fonte não encontrada: {source_path.name}")
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     VALIDATION_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -161,8 +161,8 @@ def validate_and_filter(
             json.dumps(validation, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         raise ValueError(
-            "A validação do formato falhou. Consulte "
-            f"{VALIDATION_PATH} antes de continuar."
+            "Formato incompatível. Detalhes em "
+            f"{VALIDATION_PATH.relative_to(PROJECT_ROOT).as_posix()}."
         )
 
     # Segunda passagem: grava apenas as colunas selecionadas, sem recodificação.
