@@ -93,12 +93,12 @@ percentuais. Por isso, as escolas permanecem no cálculo dos indicadores.
 - `data/processed/`: bases geradas durante o processamento;
 - `notebooks/`: execução documentada das etapas;
 - `src/`: funções de leitura, validação, tratamento e integração usadas pelos notebooks 01 a 08;
-- `docs/`: decisões metodológicas e dicionários de variáveis;
+- `docs/`: dicionários de variáveis em Markdown e CSV;
 - `results/`: resultados gerados localmente, ignorados pelo Git.
 
-As [decisões metodológicas](docs/decisoes_metodologicas.md) detalham a preparação,
-a avaliação e as limitações do estudo. O [dicionário de variáveis](docs/dicionario_de_variaveis.md)
-descreve as fontes, as colunas e os grupos de preditores.
+O [dicionário de variáveis](docs/dicionario_de_variaveis.md) descreve as fontes
+e os grupos de preditores. A [tabela em CSV](docs/dicionario_variaveis_completo.csv)
+detalha as 35 colunas da base municipal.
 
 ## Notebooks e etapas do pipeline
 
