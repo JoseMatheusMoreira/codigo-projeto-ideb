@@ -2,7 +2,9 @@
 
 ## Objetivo e unidade de análise
 
-O projeto estima o IDEB 2025 dos anos iniciais das redes municipais brasileiras a partir de informações disponíveis até 2024. A unidade de análise é o município. O estudo é preditivo: os resultados não permitem atribuir efeitos causais à infraestrutura ou ao contexto econômico.
+A unidade de análise é o município. O estudo avalia em que medida o IDEB de 2023 e indicadores com anos de referência de 2022 a 2024 ajudam a estimar o IDEB de 2025 dos anos iniciais das redes municipais brasileiras. O recorte temporal considera o período retratado pela informação. A análise é retrospectiva e não pressupõe que todas as bases já estivessem publicadas em 2024.
+
+As associações observadas não permitem atribuir efeitos causais à infraestrutura ou ao contexto econômico.
 
 ## Fontes de dados
 
@@ -22,9 +24,9 @@ O recorte principal contém 70.306 escolas municipais (`TP_DEPENDENCIA=3`), em f
 - matrículas dos anos iniciais: total, média e mediana;
 - número de escolas: contagem de entidades únicas.
 
-Os valores ausentes de banda larga ocorreram quando a escola declarou não possuir internet. Foram tratados como zero por essa regra estrutural. As contagens `QT_DOC_FUND_AI` e `QT_TUR_FUND_AI` não têm valores ausentes no arquivo filtrado.
+Os 10.177 valores ausentes de banda larga ocorreram quando a escola declarou não possuir internet. Foram tratados como zero por essa regra estrutural. As contagens `QT_DOC_FUND_AI` e `QT_TUR_FUND_AI` não têm valores ausentes no arquivo filtrado.
 
-Os zeros simultâneos dessas duas contagens foram mantidos, sem imputação e sem exclusão. Eles aparecem em 12.013 escolas (17,1% do recorte), todas com matrículas positivas nos anos iniciais; 98,2% estão em área rural. A análise de sensibilidade mostrou que excluí-las removeria 29,7% das escolas rurais e 0,7% das urbanas, afetaria 2.252 municípios e deixaria dois sem escolas. Entre os municípios restantes, cerca de 35,6% teriam ao menos uma proporção municipal alterada em mais de cinco pontos percentuais. O 95º percentil da mudança absoluta foi 30 pontos percentuais para `prop_rural` e cerca de 25–27 pontos para algumas proporções de infraestrutura. Por isso, a regra atual preserva esses registros e mantém o denominador baseado em todas as escolas elegíveis.
+Os zeros simultâneos dessas duas contagens foram mantidos, sem imputação e sem exclusão. Eles aparecem em 12.013 escolas (17,1% do recorte), todas com matrículas positivas nos anos iniciais; 98,2% estão em área rural. A análise de sensibilidade mostrou que excluí-las removeria 29,7% das escolas rurais e 0,7% das urbanas, afetaria 2.252 municípios e deixaria dois sem escolas. Para cada município, foram comparadas as 22 proporções antes e depois da exclusão. Entre os 5.560 municípios que manteriam escolas nas duas situações, 35,6% teriam ao menos uma proporção alterada em mais de cinco pontos percentuais. Os dois municípios sem escolas após a exclusão já estavam fora da base de modelagem. Entre os 5.196 municípios modelados, a parcela afetada seria de 36,3%. O 95º percentil da mudança absoluta foi 30 pontos percentuais para `prop_rural` e cerca de 25–27 pontos para algumas proporções de infraestrutura. Por isso, a regra atual preserva esses registros e mantém o denominador baseado em todas as escolas elegíveis.
 
 As variáveis adicionais de docentes e turmas — totais, médias, medianas e proporção de escolas com ambos os valores zerados — foram testadas em experimentos separados. Elas não melhoraram as métricas de forma consistente. A decisão atual é mantê-las fora dos modelos principais e não excluir as escolas com zeros simultâneos. A análise de sensibilidade é exploratória e não substitui a conferência do significado operacional das variáveis na documentação do Censo.
 
@@ -34,9 +36,9 @@ O PIB per capita aproximado é calculado dividindo o PIB de 2023 pela populaçã
 
 ## Protocolo de avaliação
 
-A divisão reproduzível (`random_state=42`) contém 4.416 municípios de desenvolvimento e 780 de teste. A busca ampliada compara 54 configurações de Ridge, Random Forest e HistGradientBoosting em validação cruzada de cinco partes. O critério principal é o menor RMSE médio; o MAE e o R² também são registrados. Imputação e `log1p` são ajustados dentro dos pipelines, em cada fold de treino.
+A divisão aleatória (`random_state=42`) separou 3.637 municípios para treino, 779 para validação e 780 para teste. A validação cruzada reuniu treino e validação em um conjunto de desenvolvimento com 4.416 municípios. A busca ampliada compara 54 configurações de Ridge, Random Forest e HistGradientBoosting em validação cruzada de cinco partes. Vence o menor RMSE médio. Em caso de empate exato, prevalece o menor desvio-padrão do RMSE e, em seguida, o menor MAE médio. O R² complementa a avaliação. A imputação e a padronização, quando utilizadas, são ajustadas apenas nos dados de treino de cada divisão. A transformação `log1p` é aplicada dentro do pipeline e não estima parâmetros.
 
-O conjunto de teste foi usado para comparar várias rodadas do projeto. As métricas nele são, portanto, descritivas e não constituem avaliações independentes. A validação aninhada do Notebook 15 utiliza somente o desenvolvimento: cinco folds externos, cada qual com seleção em cinco folds internos. A parte externa estima o desempenho do processo de seleção; cada município recebe uma previsão OOF feita sem seu próprio alvo no ajuste ou na seleção. Essa avaliação não consulta o conjunto de teste.
+A análise exploratória inicial descreveu a amostra completa, inclusive a distribuição do alvo. O conjunto de teste foi consultado em várias rodadas do projeto. As métricas nele são, portanto, descritivas e não constituem avaliações independentes. A validação aninhada do Notebook 15 utiliza somente o desenvolvimento: cinco folds externos, cada qual com seleção em cinco folds internos. A parte externa estima o desempenho do processo de seleção; cada município recebe uma previsão externa (*out-of-fold*, OOF) sem participar do ajuste ou da seleção que a gerou. Essa avaliação não consulta o conjunto de teste.
 
 ## Modelo principal desta versão
 
@@ -48,10 +50,12 @@ A avaliação da configuração selecionada no conjunto de teste foi MAE 0,3565,
 
 ## Erros e limitações
 
+O erro é o IDEB observado menos o previsto. Valores positivos indicam subestimação e negativos indicam superestimação. O gráfico do erro contra o valor observado é descritivo, pois o próprio valor observado participa do cálculo do erro.
+
 A análise OOF destacou os 5% maiores erros absolutos (corte de aproximadamente 0,954 ponto). Eles aparecem com mais frequência em municípios com redes menores e matrículas menores; a infraestrutura teve diferenças menos uniformes. Também há municípios em que o modelo subestima IDEB observado alto ou superestima IDEB baixo. Essas associações ajudam a localizar casos para revisão, mas não demonstram causas.
 
 A amostra disponível e os dados agregados limitam a capacidade de representar diferenças dentro de cada município. A transformação do PIB per capita combina anos distintos, as variáveis do Censo são proporções de escolas e as diferenças de desempenho entre grupos próximos são pequenas. O modelo não deve ser interpretado como estimativa causal nem como previsão validada para anos futuros.
 
 ## Reprodução
 
-Execute os notebooks de `notebooks/01_preparacao_ideb_municipal.ipynb` a `notebooks/15_validacao_robustez_erros.ipynb`, na ordem descrita no README. As etapas iniciais geram as bases processadas; as etapas de modelagem leem essas bases e executam experimentos próprios. O Notebook 15 recalcula a validação aninhada se os resultados locais correspondentes não estiverem disponíveis. Os arquivos da pasta `results/` são saídas locais ignoradas pelo Git; os notebooks guardam as saídas selecionadas para facilitar a leitura.
+Execute os notebooks de `notebooks/01_preparacao_ideb_municipal.ipynb` a `notebooks/15_validacao_robustez_erros.ipynb`, na ordem descrita no README. As etapas iniciais geram as bases processadas; as etapas de modelagem leem essas bases e executam experimentos próprios. O Notebook 15 recalcula a validação aninhada em cada execução e verifica a cobertura dos municípios pelo código do IBGE. Os arquivos da pasta `results/` são saídas locais ignoradas pelo Git; os notebooks guardam as saídas selecionadas para facilitar a leitura.

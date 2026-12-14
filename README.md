@@ -1,8 +1,10 @@
 # Previsão do IDEB 2025
 
-Projeto de Reconhecimento de Padrões que investiga se informações disponíveis
-até 2024 ajudam a prever o IDEB 2025 dos anos iniciais das redes municipais
-brasileiras.
+Este projeto de Reconhecimento de Padrões investiga em que medida o IDEB de
+2023 e os indicadores educacionais e socioeconômicos de anos anteriores a 2025
+ajudam a estimar o IDEB de 2025 dos anos iniciais das redes municipais brasileiras.
+O recorte considera o ano de referência de cada indicador, independentemente
+da data de divulgação.
 
 O projeto tem finalidade preditiva: o resultado não deve ser interpretado como
 uma relação causal entre infraestrutura, contexto econômico e desempenho
@@ -56,8 +58,8 @@ A busca do notebook 14 comparou 54 configurações em cinco folds. O menor RMSE
 médio foi obtido por HistGradientBoosting com o grupo `baseline_log1p`: IDEB
 2023 e indicadores agregados do Censo, com `log1p` aplicado ao número de escolas
 e às medidas de matrículas. Docentes/turmas e variáveis do IBGE ficam fora dessa
-configuração. Os parâmetros selecionados foram `max_iter=100`,
-`learning_rate=0,03`, `max_leaf_nodes=15` e `l2_regularization=1`.
+configuração. São 27 entradas ao todo. Os parâmetros selecionados foram `max_iter=100`,
+`learning_rate=0.03`, `max_leaf_nodes=15` e `l2_regularization=1`.
 
 | Avaliação | MAE | RMSE | R² |
 |---|---:|---:|---:|
@@ -67,8 +69,8 @@ configuração. Os parâmetros selecionados foram `max_iter=100`,
 O conjunto de teste já foi consultado em outras rodadas. Esses resultados de
 teste são descritivos e não foram usados na seleção. A validação aninhada do
 Notebook 15 repetiu a seleção em cinco folds externos e cinco internos,
-utilizando apenas os 4.416 municípios de desenvolvimento. Nas previsões OOF
-conjuntas, obteve MAE 0,353, RMSE 0,485 e R² 0,703. A seleção variou entre os
+utilizando apenas os 4.416 municípios de desenvolvimento. Cada município teve uma previsão externa (*out-of-fold*, OOF),
+feita sem sua participação no ajuste ou na seleção. Em conjunto, o procedimento obteve MAE 0,353, RMSE 0,485 e R² 0,703. A seleção variou entre os
 folds: HistGradientBoosting foi escolhido três vezes e Ridge duas; o grupo com
 IBGE apareceu em quatro das cinco escolhas. Isso indica que as diferenças entre
 configurações próximas são pequenas e a escolha de variáveis não é totalmente
@@ -78,12 +80,10 @@ A análise OOF dos maiores erros encontrou mais desvios em municípios com redes
 e matrículas menores. As proporções de infraestrutura não apresentaram um
 padrão uniforme. Esses resultados são descritivos e não demonstram causalidade.
 
-A simulação de exclusão de escolas com docentes e turmas simultaneamente zerados
-foi feita fora do repositório. A regra removeria 12.013 escolas (17,1% do
-recorte), 98,2% delas rurais; 35,6% dos municípios comparáveis teriam pelo menos
-uma proporção alterada em mais de cinco pontos percentuais, e dois municípios
-perderiam todas as escolas do recorte. A decisão é manter essas escolas e
-conservar as variáveis adicionais de docentes/turmas fora dos modelos principais.
+Excluir as 12.013 escolas com docentes e turmas simultaneamente zerados
+afetaria sobretudo as redes rurais. Entre os 5.196 municípios da modelagem,
+36,3% teriam pelo menos uma proporção alterada em mais de cinco pontos
+percentuais. Por isso, as escolas permanecem no cálculo dos indicadores.
 
 ## Organização
 
@@ -127,14 +127,17 @@ Crie o ambiente e instale as dependências:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+python -m jupyterlab
 ```
 
-Com os arquivos em `data/raw/`, execute os notebooks na ordem da tabela. O
-notebook 14 contém a busca de hiperparâmetros; o Notebook 15 executa a validação
-aninhada e a análise dos erros. Se os resultados da validação aninhada não
-estiverem disponíveis em `results/`, o Notebook 15 recalcula os 25 ajustes
-internos por configuração/fold externo.
+No JupyterLab, selecione o kernel do ambiente virtual e execute os notebooks
+na ordem da tabela. Os arquivos brutos estão em `data/raw/`. O Notebook 14
+compara 54 configurações. O Notebook 15 executa novamente a seleção em cinco
+divisões externas, com cinco divisões internas em cada uma. Ao todo são
+1.350 ajustes internos (54 × 5 × 5) e cinco reajustes das configurações vencedoras.
+Cada execução recalcula as previsões externas e substitui os relatórios
+locais ao concluir a busca.
 
 As saídas ficam salvas nos notebooks quando ajudam a conferir o resultado de
 cada etapa, como tabelas de diagnóstico, métricas e gráficos. Pré-visualizações

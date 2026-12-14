@@ -16,7 +16,7 @@ INPUT = ROOT / "data" / "processed" / "base_ideb_censo_ibge_2024.csv"
 RESULTS = ROOT / "results"
 
 
-def main() -> None:
+def main() -> dict:
     RESULTS.mkdir(parents=True, exist_ok=True)
     df = pd.read_csv(INPUT)
     target = "VL_OBSERVADO_2025"
@@ -39,7 +39,8 @@ def main() -> None:
     correlations = pd.DataFrame({
         "pearson": corr_frame.drop(columns=target).corrwith(corr_frame[target], method="pearson"),
         "spearman": corr_frame.drop(columns=target).rank().corrwith(corr_frame[target].rank(), method="pearson"),
-    }).sort_values("spearman", ascending=False)
+    }).sort_values("spearman", key=lambda valores: valores.abs(), ascending=False)
+    correlations.index.name = "variavel"
     correlations.to_csv(RESULTS / "eda_correlacoes_com_ideb_2025.csv", encoding="utf-8")
 
     uf = df.groupby("SG_UF").agg(
@@ -81,11 +82,28 @@ def main() -> None:
     plt.savefig(RESULTS / "eda_distribuicao_ideb_2025.png", dpi=160)
     plt.close()
 
-    top_corr = correlations.head(10).sort_values("spearman")
-    plt.figure(figsize=(8, 5))
-    plt.barh(top_corr.index, top_corr["spearman"], color="#0f766e")
-    plt.xlabel("Correlação de Spearman com o IDEB 2025")
-    plt.title("Variáveis com maior associação monotônica ao alvo")
+    top_corr = correlations.head(10).iloc[::-1]
+    rotulos = {
+        "VL_OBSERVADO_2023": "IDEB 2023",
+        "prop_in_lixo_servico_coleta": "Coleta de lixo",
+        "prop_in_quadra_esportes_coberta": "Quadra coberta",
+        "prop_rural": "Escolas rurais",
+        "prop_in_quadra_esportes": "Quadra de esportes",
+        "prop_in_computador": "Computador administrativo",
+        "prop_in_internet_aprendizagem": "Internet para aprendizagem",
+        "prop_in_internet": "Acesso à internet",
+        "prop_in_internet_administrativo": "Internet para administração",
+        "n_escolas": "Número de escolas",
+    }
+    fig, ax = plt.subplots(figsize=(9, 5))
+    valores = top_corr["spearman"]
+    barras = ax.barh([rotulos.get(c, c) for c in top_corr.index], valores,
+                     color=["#a54425" if v < 0 else "#0f766e" for v in valores])
+    ax.bar_label(barras, labels=[f"{v:.3f}".replace(".", ",") for v in valores], padding=4)
+    ax.axvline(0, color="#444444", lw=0.9)
+    ax.set_xlim(-1, 1)
+    ax.set_xlabel("Correlação de Spearman com o IDEB 2025")
+    ax.set_title("Dez maiores associações em valor absoluto")
     plt.tight_layout()
     plt.savefig(RESULTS / "eda_correlacoes_ideb_2025.png", dpi=160)
     plt.close()
@@ -109,12 +127,11 @@ def main() -> None:
         "nulos_por_coluna": {k: int(v) for k, v in df.isna().sum().items() if v},
         "ideb_2025": target_stats,
         "correlacao_spearman_ideb_2023_ideb_2025": float(correlations.loc["VL_OBSERVADO_2023", "spearman"]),
-        "features_potencialmente_posteriores_a_2024": [],
         "observacao_atipicos": "Os pontos atípicos foram apenas sinalizados por IQR; nenhuma linha foi removida.",
     }
     (RESULTS / "eda_base_final.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return report
 
 
 if __name__ == "__main__":
-    main()
+    print(json.dumps(main(), ensure_ascii=False, indent=2))

@@ -132,8 +132,6 @@ def investigate() -> dict:
         "municipality_zero_share_median": float(by_municipality["proporcao_zeros"].median()),
         "municipality_zero_share_q75": float(by_municipality["proporcao_zeros"].quantile(0.75)),
         "municipality_zero_share_max": float(by_municipality["proporcao_zeros"].max()),
-        "decision": "manter_zeros_observados_e_nao_imputar_nesta_etapa",
-        "feature_recommendation": "nao_usar_docentes_e_turmas_ai_na_primeira_modelagem_sem_validacao_conceitual",
         "outputs": {
             "group_profile": PROFILE_PATH.relative_to(PROJECT_ROOT).as_posix(),
             "by_uf": UF_PATH.relative_to(PROJECT_ROOT).as_posix(),

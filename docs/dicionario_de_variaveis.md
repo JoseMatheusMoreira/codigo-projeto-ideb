@@ -6,14 +6,15 @@ contém uma linha por coluna efetivamente disponível na base final.
 
 ## Fontes
 
-| Fonte | Arquivo utilizado | Ano/período | Data de download | Observações |
+| Fonte | Arquivo utilizado | Ano/período | Data de download ou formato | Observações |
 |---|---|---:|---|---|
 | IDEB/INEP | `data/raw/ideb_anos_iniciais_municipios_2025.xlsx` | 2023/2025 | 2026-11-15 | Aba `IDEB_AI_MUNICÍPIOS`; cabeçalho na linha 10 do Excel |
 | Censo Escolar/INEP | `data/raw/microdados_ed_basica_2024.csv.gz` | 2024 | Incluído no repositório | Microdados agregados para município |
-| Indicadores Educacionais/INEP | não integrado | 2024 | — | Extensão futura |
 | IBGE | `data/raw/pib_municipios_2023.csv` e `data/raw/censo_2022.csv` | 2022/2023 | Arquivos CSV baixados do SIDRA | PIB e população |
 
-## Variáveis da base final
+## Identificação, filtro e variáveis do IDEB
+
+A coluna `REDE` é usada na seleção da rede municipal e não integra a base final. As 22 proporções municipais têm como denominador todas as escolas municipais em funcionamento com oferta dos anos iniciais no município.
 
 | Nome da coluna | Fonte | Ano | Descrição | Tipo | Unidade | Bloco | Pode ser entrada? | Tratamento | Observações |
 |---|---|---:|---|---|---|---|---|---|---|
@@ -31,17 +32,15 @@ contém uma linha por coluna efetivamente disponível na base final.
   aproximado;
 - **`ideb_censo_extra_ibge`**: combinação dos dois blocos adicionais.
 
-O melhor resultado da avaliação de transformações usa o grupo com IBGE e
-`log1p` nas variáveis de tamanho e escala. Essa configuração ainda é uma
-escolha provisória, pois a diferença para o baseline transformado foi pequena.
+No Notebook 13, a Ridge obteve seu menor RMSE médio com o grupo `ibge_log1p`. A busca do Notebook 14 incluiu também Random Forest e HistGradientBoosting. O menor RMSE médio dessa busca foi do HistGradientBoosting com `baseline_log1p`.
 
-## Checklist de validação temporal
+O modelo selecionado usa 27 entradas, o IDEB de 2023 e 26 indicadores agregados do Censo Escolar de 2024. A transformação `log1p` é aplicada ao número de escolas e ao total, à média e à mediana das matrículas. As variáveis do IBGE, de docentes e de turmas foram avaliadas separadamente e ficam fora dessa configuração.
 
-- [x] Cada coluna tem fonte e ano registrados.
-- [x] Nenhuma entrada usa Saeb 2025, aprovação 2025 ou outra informação posterior a 2024.
-- [x] O IDEB 2025 aparece apenas como alvo.
-- [x] Foi verificado se algum indicador educacional já incorpora o alvo ou dados de 2025.
-- [x] As imputações e padronizações usadas no pipeline são aprendidas apenas no treino.
+## Recorte temporal e preparação
+
+O ano de referência define a elegibilidade das entradas, independentemente da data de publicação. As entradas se referem a anos anteriores a 2025. O IDEB de 2025 aparece exclusivamente como alvo. Dados de aprovação e do Saeb de 2025 não integram os preditores.
+
+A coluna `pode_entrar_X` do CSV indica quais variáveis são elegíveis nos experimentos. O grupo escolhido utiliza um subconjunto dessas variáveis. As etapas de pré-processamento que estimam parâmetros usam apenas os dados de treino em cada divisão.
 
 ## Verificação já realizada para o arquivo do IDEB
 

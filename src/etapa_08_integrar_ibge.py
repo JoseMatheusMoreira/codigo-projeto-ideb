@@ -116,7 +116,7 @@ def build_ibge_table(base: pd.DataFrame) -> tuple[pd.DataFrame, int, int]:
     return ibge, len(pib), len(population)
 
 
-def main() -> None:
+def main() -> dict:
     PROCESSED.mkdir(parents=True, exist_ok=True)
     RESULTS.mkdir(parents=True, exist_ok=True)
 
@@ -151,8 +151,8 @@ def main() -> None:
     (RESULTS / "integracao_ibge.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return report
 
 
 if __name__ == "__main__":
-    main()
+    print(json.dumps(main(), ensure_ascii=False, indent=2))

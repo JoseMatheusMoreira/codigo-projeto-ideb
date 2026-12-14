@@ -6,3 +6,5 @@ nbformat
 nbclient
 ipykernel
 scikit-learn
+joblib>=1.3
+numpy

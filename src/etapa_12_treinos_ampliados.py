@@ -173,7 +173,7 @@ def main() -> None:
 
     family_rows = []
     for family in ["dummy", "ridge", "random_forest", "hist_gradient_boosting"]:
-        estimator = make_model(family, best_alpha)
+        estimator = make_model(family, best_alpha) if family == "ridge" else make_model(family)
         estimator.fit(X_train[best_columns], y_train)
         family_rows.append({
             "familia": family,
@@ -184,7 +184,7 @@ def main() -> None:
     family_validation = pd.DataFrame(family_rows).sort_values("RMSE")
     family_validation.to_csv(RESULTS / "treinos_ampliados_familias_validacao.csv", index=False, encoding="utf-8")
     best_family = family_validation.iloc[0]["familia"]
-    final_model = make_model(best_family, best_alpha)
+    final_model = make_model(best_family, best_alpha) if best_family == "ridge" else make_model(best_family)
     final_model.fit(pd.concat([X_train[best_columns], X_valid[best_columns]]), pd.concat([y_train, y_valid]))
     predictions = final_model.predict(X_test[best_columns])
     final_metrics = regression_metrics(y_test, predictions)
@@ -203,10 +203,10 @@ def main() -> None:
         "grupos_avaliados": {name: columns for name, columns in groups.items()},
         "criterio_selecao": "menor RMSE na validação",
         "melhor_grupo_validacao": best_group,
-        "melhor_alpha_validacao": best_alpha,
+        "melhor_alpha_ridge_validacao": best_alpha,
         "melhor_familia_validacao": best_family,
         "teste_modelo_ampliado": final_metrics,
-        "observacao_metodologica": "As variáveis de docentes e turmas foram testadas como extensão do baseline; o baseline anterior não foi substituído.",
+        "observacao_metodologica": "O grupo e o alpha foram selecionados com a Ridge. A comparação entre famílias usa o mesmo grupo de variáveis.",
     }
     (RESULTS / "treino_ampliado_relatorio.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
