@@ -26,17 +26,18 @@ variáveis preditoras.
 O pipeline cobre a preparação dos dados, a análise exploratória e várias
 rodadas de modelagem e avaliação:
 
-1. preparação e filtragem do IDEB;
-2. validação, seleção e filtro do Censo Escolar;
-3. diagnóstico de nulos e investigação dos zeros de docentes e turmas;
-4. tratamento da banda larga;
-5. agregação das escolas para o nível municipal;
-6. integração dos dados locais do IBGE;
-7. análise exploratória da base final;
-8. modelagem inicial e análise dos erros;
-9. experimentos separados com docentes e turmas;
-10. validação cruzada, transformações e busca de hiperparâmetros;
+1. preparação e filtragem do IDEB.
+2. validação, seleção e filtro do Censo Escolar.
+3. diagnóstico de nulos e investigação dos zeros de docentes e turmas.
+4. tratamento da banda larga.
+5. agregação das escolas para o nível municipal.
+6. integração dos dados locais do IBGE.
+7. análise exploratória da base final.
+8. modelagem inicial e análise dos erros.
+9. experimentos separados com docentes e turmas.
+10. validação cruzada, transformações e busca de hiperparâmetros.
 11. validação aninhada e análise dos erros fora da amostra.
+12. comparação com a repetição direta do IDEB de 2023.
 
 A base final possui 5.196 municípios e 35 colunas, sem duplicidades ou valores
 nulos após o tratamento definido.
@@ -67,11 +68,12 @@ Os 780 municípios do teste já haviam sido avaliados em experimentos anteriores
 As métricas de teste têm caráter descritivo. O critério de seleção foi o RMSE
 médio na validação cruzada.
 
+### Validação aninhada e análise dos erros
+
 O Notebook 15 avaliou a estabilidade da seleção nos 4.416 municípios de
 desenvolvimento, com cinco divisões externas e cinco internas. Cada município
 recebeu uma previsão externa (*out-of-fold*, OOF), sem participar da escolha
-ou do ajuste do modelo que gerou essa previsão. Em conjunto, as previsões
-tiveram MAE de 0,353, RMSE de 0,485 e R² de 0,703.
+ou do ajuste do modelo que gerou essa previsão.
 
 A seleção variou entre as divisões externas. O HistGradientBoosting venceu
 em três e a Ridge em duas. O grupo com dados do IBGE apareceu em quatro das
@@ -86,6 +88,33 @@ Excluir as 12.013 escolas com docentes e turmas simultaneamente zerados
 afetaria sobretudo as redes rurais. Entre os 5.196 municípios da modelagem,
 36,3% teriam pelo menos uma proporção alterada em mais de cinco pontos
 percentuais. Por isso, as escolas permanecem no cálculo dos indicadores.
+
+### Quanto se ganha em relação à repetição do IDEB de 2023?
+
+No Notebook 16, o **baseline histórico** repete a nota de 2023 de cada
+município para estimar o IDEB de 2025. Essa regra de persistência dispensa treinamento.
+A comparação usa as mesmas cinco divisões dos 4.416 municípios de desenvolvimento
+e deixa de fora os 780 municípios de teste.
+
+| Método | MAE | RMSE | R² | Redução do MAE | Redução do RMSE |
+|---|---:|---:|---:|---:|---:|
+| Persistência (IDEB 2023) | 0,5063 | 0,6636 | 0,4442 | — | — |
+| HistGradientBoosting do Notebook 14 | 0,3533 | 0,4820 | 0,7068 | 30,21% | 27,36% |
+| Seleção aninhada do Notebook 15 | 0,3534 | 0,4853 | 0,7028 | 30,20% | 26,87% |
+
+As reduções são relativas à persistência. Os dois métodos tiveram RMSE menor
+que o da persistência nas cinco divisões. O HistGradientBoosting ficou mais
+próximo da nota observada em 2.932 municípios (66,39%). A seleção aninhada
+melhorou a previsão em 2.948 municípios (66,76%).
+
+As métricas da tabela foram calculadas sobre as 4.416 previsões reunidas.
+Isso explica por que o RMSE do HistGradientBoosting (0,4820) difere ligeiramente
+da média dos cinco RMSEs do Notebook 14 (0,4819).
+
+O Notebook 16 reajusta a configuração fixa do HistGradientBoosting em cada
+divisão. Como essas mesmas divisões orientaram a escolha dos hiperparâmetros,
+a estimativa pode ser otimista. Na validação aninhada, cada divisão externa
+fica fora da escolha e do ajuste do modelo que gera suas previsões.
 
 ## Organização
 
@@ -105,10 +134,10 @@ detalha as 35 colunas da base municipal.
 A execução segue a ordem numérica dos notebooks, com as células de cima para baixo.
 Os notebooks 01 a 08 chamam as funções de `src/` automaticamente durante a preparação dos dados.
 
-A partir da base municipal gerada no Notebook 08, os notebooks 09 a 15
-contêm o código das próprias análises. Os notebooks 11 e 12 também leem
-a tabela de escolas tratada no Notebook 06. Nenhum experimento precisa
-de relatórios ou previsões salvos por outro notebook.
+Os notebooks 09 a 16 usam a base municipal gerada no Notebook 08 e contêm o
+código das próprias análises. Os notebooks 11 e 12 também leem a tabela de
+escolas tratada no Notebook 06. O Notebook 16 usa as previsões externas
+geradas pelo Notebook 15.
 
 | Ordem | Notebook | Função no pipeline |
 |---:|---|---|
@@ -127,6 +156,7 @@ de relatórios ou previsões salvos por outro notebook.
 | 13 | [`13_avaliacao_transformacoes.ipynb`](notebooks/13_avaliacao_transformacoes.ipynb) | Compara entradas originais e transformações `log1p` nas variáveis assimétricas. |
 | 14 | [`14_busca_hiperparametros.ipynb`](notebooks/14_busca_hiperparametros.ipynb) | Executa uma busca ampliada de hiperparâmetros para Ridge, Random Forest e HistGradientBoosting. |
 | 15 | [`15_validacao_robustez_erros.ipynb`](notebooks/15_validacao_robustez_erros.ipynb) | Avalia a estabilidade da busca com validação aninhada e compara erros em previsões OOF, sem usar o teste. |
+| 16 | [`16_baseline_historico.ipynb`](notebooks/16_baseline_historico.ipynb) | Compara a repetição do IDEB de 2023 com o HistGradientBoosting e com a seleção aninhada. |
 
 ## Execução
 
@@ -146,6 +176,12 @@ divisões externas, com cinco divisões internas em cada uma. Ao todo são
 1.350 ajustes internos (54 × 5 × 5) e cinco reajustes das configurações vencedoras.
 Cada execução recalcula as previsões externas e substitui os relatórios
 locais ao concluir a busca.
+
+Para executar o Notebook 16, é preciso ter o arquivo
+`results/validacao_aninhada_predicoes_oof.csv`. Se ele ainda não existir,
+execute o Notebook 15 após preparar a base municipal. O Notebook 16 salva
+as métricas conjuntas em `results/baseline_historico_resumo.csv` e os
+resultados por divisão em `results/baseline_historico_divisoes.csv`.
 
 As tabelas e os gráficos salvos nos notebooks permitem consultar os resultados
 sem executar os treinos. Os arquivos em `results/` são gerados localmente e
